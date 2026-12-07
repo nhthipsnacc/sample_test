@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác minh Email - AI Medical</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
+    <style>
+        body, html {
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .verify-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(17, 24, 39, 0.7); /* Màu tối phủ lên ảnh */
+            backdrop-filter: blur(5px);
+        }
+        .card-otp {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            text-align: center;
+            animation: zoomIn 0.4s ease-out;
+        }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .icon-mail {
+            width: 80px; height: 80px;
+            background: #eef2ff;
+            color: #4361ee;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px;
+        }
+        .otp-input {
+            letter-spacing: 5px;
+            font-size: 1.5rem;
+            text-align: center;
+            font-weight: 800;
+            color: #4361ee;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 15px;
+            background: #f9fafb;
+            transition: 0.3s;
+        }
+        .otp-input:focus {
+            border-color: #4361ee;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+            outline: none;
+        }
+        .btn-verify {
+            background: linear-gradient(135deg, #4361ee, #3f37c9);
+            color: white; border: none;
+            padding: 12px; width: 100%;
+            border-radius: 50px;
+            font-weight: 700; font-size: 1.1rem;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+            transition: 0.3s;
+        }
+        .btn-verify:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(67, 97, 238, 0.4); }
+        .link-back {
+            color: #6b7280; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+            display: inline-flex; align-items: center; margin-top: 20px;
+            transition: 0.2s;
+        }
+        .link-back:hover { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="verify-container">
+        <div class="overlay"></div>
+        <div class="card-otp">
+            <div class="icon-mail"><i class="fas fa-envelope-open-text"></i></div>
+            <h3 class="fw-bold mb-2 text-dark">Xác minh Email</h3>
+            <p class="text-muted mb-4">
+                Mã OTP đã được gửi đến: <br>
+                <span class="fw-bold text-primary">{{ email }}</span>
+            </p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} py-2 small fw-bold rounded-pill mb-3">
+                            <i class="fas {{ 'fa-exclamation-circle' if category == 'error' else 'fa-check-circle' }} me-1"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <form method="POST">
+                <div class="mb-3 text-start">
+                    <label class="small fw-bold text-uppercase text-muted ms-1 mb-1">Nhập mã OTP (6 số)</label>
+                    <input type="text" name="otp_code" class="form-control otp-input" placeholder="------" maxlength="6" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn-verify">
+                    Xác nhận <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </form>
+            <a href="{{ url_for('dashboard') }}" class="link-back">
+                <i class="fas fa-user-times me-2"></i> Hủy.
+            </a>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

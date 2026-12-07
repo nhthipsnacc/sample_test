@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Medical</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/select2.min.css') }}">
+    
+    <style>
+        .dropdown-item.active-item {
+            background-color: #eef2ff; 
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .autocomplete-wrapper {
+            position: relative;
+        }
+        .custom-dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 250px;
+            overflow-y: auto;
+            display: none; 
+            margin-top: 2px;
+        }
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .dropdown-item:hover {
+            background-color: #eef2ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .custom-dropdown-list::-webkit-scrollbar { width: 6px; }
+        .custom-dropdown-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .select2-container .select2-selection--single {
+            height: 46px !important; 
+            border: 1px solid var(--border-color) !important;
+            border-radius: 12px !important;
+            padding: 8px 15px !important;
+            display: flex;
+            align-items: center;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 44px !important;
+            right: 10px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: var(--text-main) !important;
+            font-weight: 600 !important;
+            padding-left: 0 !important;
+        }
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
+        }
+        .select2-dropdown {
+            border-radius: 12px !important;
+            border: 1px solid var(--border-color) !important;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        :root {
+            --primary: #0d6efd;      
+            --primary-dark: #0a58ca;
+            --success: #198754;
+            --danger: #dc3545;
+            --bg-body: #f3f4f6;      
+            --bg-card: #ffffff;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --border-color: #e5e7eb;
+            --input-bg: #ffffff;
+            --sidebar-width: 280px;
+            --card-radius: 20px;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+            color: white;
+            padding: 25px;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+        .brand-logo { font-size: 1.5rem; font-weight: 800; color: #60a5fa; display: flex; align-items: center; margin-bottom: 50px; padding-left: 10px; }
+        .nav-link { color: #9ca3af; padding: 15px 20px; border-radius: 12px; margin-bottom: 8px; text-decoration: none; display: flex; align-items: center; font-weight: 700; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { background-color: rgba(255, 255, 255, 0.1); color: white; transform: translateX(5px); }
+        .nav-link i { margin-right: 15px; font-size: 1.2rem; width: 25px; text-align: center; }
+        .user-profile { background: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 15px; display: flex; align-items: center; margin-top: auto; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; }
+        .soft-card {
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+            transition: transform 0.3s ease;
+            height: 100%;
+            display: flex; flex-direction: column;
+        }
+        .soft-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08); }
+        .stat-card-new {
+            background: var(--bg-card);
+            border-radius: 20px; padding: 25px; border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); transition: all 0.3s ease; position: relative; overflow: hidden; height: 100%; display: flex; align-items: center; text-decoration: none;
+        }
+        .stat-card-new:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); border-color: var(--primary); }
+        .icon-box-new { width: 65px; height: 65px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-right: 20px; flex-shrink: 0; }
+        .bg-icon-decoration { position: absolute; right: -20px; bottom: -20px; font-size: 8rem; opacity: 0.05; transform: rotate(15deg); transition: 0.3s; pointer-events: none; }
+        .card-blue .icon-box-new { background-color: #eef2ff; color: #4361ee; }
+        .card-green .icon-box-new { background-color: #ecfdf5; color: #10b981; }
+        .card-orange .icon-box-new { background-color: #fffbeb; color: #f59e0b; }
+        .card-red .icon-box-new { background-color: #fef2f2; color: #ef4444; }
+        .text-value { font-size: 2rem; font-weight: 800; line-height: 1.2; color: var(--text-main); }
+        .text-label { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-label { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+        .form-control, .form-select {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 12px 15px; font-weight: 600; transition: 0.3s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
+        }
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 20px; padding: 30px; text-align: center;
+            background-color: var(--bg-body);
+            cursor: pointer; transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--primary); background-color: rgba(13, 110, 253, 0.05); }
+        .btn-primary-soft { background: var(--primary); border: none; border-radius: 50px; padding: 12px 30px; font-weight: 700; color: white; width: 100%; transition: 0.3s; }
+        .btn-primary-soft:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3); opacity: 0.9; }
+        .horizontal-scroll-wrapper { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 15px; gap: 20px; scrollbar-width: thin; scrollbar-color: var(--primary) var(--border-color); padding-left: 5px; padding-right: 5px; }
+        .result-card-item { flex: 0 0 auto; width: 260px; background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: 0.2s; }
+        .result-card-item:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .result-thumb { width: 100%; height: 180px; object-fit: cover; background-color: var(--bg-body); border-bottom: 1px solid var(--border-color); }
+        .file-item { background: var(--bg-body); padding: 8px 12px; border-radius: 8px; margin-bottom: 5px; font-size: 0.85rem; display: flex; align-items: center; font-weight: 600; color: var(--text-muted); }
+        .file-item i { margin-right: 8px; color: var(--primary); }
+        .suggestions-box {
+            position: absolute;
+            width: 100%;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 999;
+            max-height: 250px;
+            overflow-y: auto; 
+            display: none;
+        }
+        .suggestions-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .suggestions-box::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 0 0 12px 0;
+        }
+        .suggestions-box::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .suggestions-box::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        .suggestion-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+            font-size: 0.9rem;
+        }
+        .suggestion-item:hover {
+            background-color: #f0f4ff;
+            color: var(--primary);
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .search-group .form-control {
+            border-right: none; 
+            border-color: #e2e8f0;
+        }
+        .search-group .btn-search {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: none; 
+            color: var(--primary);
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            transition: 0.2s;
+        }
+        .search-group .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: none;
+            box-shadow: -2px 0 0 0.1rem rgba(13, 110, 253, 0.15), 
+                        0 2px 0 0.1rem rgba(13, 110, 253, 0.15), 
+                        0 -2px 0 0.1rem rgba(13, 110, 253, 0.15); 
+        }
+        .search-group .form-control:focus + .btn-search {
+            border-color: var(--primary);
+            border-left: none;
+            box-shadow: 2px 0 0 0.1rem rgba(13, 110, 253, 0.15), 
+                        0 2px 0 0.1rem rgba(13, 110, 253, 0.15), 
+                        0 -2px 0 0.1rem rgba(13, 110, 253, 0.15);
+        }
+        .search-group .btn-search:hover {
+            background-color: #eef2ff;
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar d-flex flex-column">
+        <div class="brand-logo">
+            <i class="fas fa-robot me-3"></i> AI Medical
+        </div>  
+        <div class="nav flex-column flex-grow-1">
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <i class="fas fa-chart-pie"></i> Tổng quan
+            </a>
+            <a href="{{ url_for('patients_list') }}" class="nav-link">
+                <i class="fas fa-list-ul"></i> Danh sách bệnh nhân
+            </a>
+            <a href="{{ url_for('settings') }}" class="nav-link">
+                <i class="fas fa-cog"></i> Cài đặt
+            </a>
+        </div>
+        <div class="user-profile mt-4">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="ms-3 overflow-hidden">
+                <div class="fw-bold text-white text-truncate">BS. {{ name }}</div>
+                <a href="{{ url_for('logout') }}" class="text-danger small text-decoration-none fw-bold" style="font-size: 0.8rem;">
+                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+    </nav>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark">Dashboard Chẩn đoán</h3>
+                <p class="text-muted mb-0">Hệ thống hỗ trợ phát hiện bệnh lý lồng ngực</p>
+            </div>
+            <div class="d-none d-md-block">
+                <span class="bg-light px-4 py-2 rounded-pill shadow-sm fw-bold text-muted border">
+                    <i class="far fa-calendar-alt me-2 text-primary"></i> {{ today_date if today_date else 'Hôm nay' }}
+                </span>
+            </div>
+        </div>
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <a href="{{ url_for('patients_list') }}" class="text-decoration-none">
+                    <div class="stat-card-new card-blue">
+                        <div class="icon-box-new"><i class="fas fa-users"></i></div>
+                        <div><div class="text-value">{{ total_cases }}</div><div class="text-label">Tổng bệnh nhân</div></div>
+                        <i class="fas fa-users bg-icon-decoration text-primary"></i>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                {% if model_status %}
+                    <div class="stat-card-new card-green">
+                        <div class="icon-box-new"><i class="fas fa-microchip"></i></div>
+                        <div><div class="text-value">Active</div><div class="text-label">Trạng thái Model</div></div>
+                        <i class="fas fa-check-circle bg-icon-decoration text-success"></i>
+                    </div>
+                {% else %}
+                    <div class="stat-card-new card-red">
+                        <div class="icon-box-new"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div><div class="text-value">Offline</div><div class="text-label">Trạng thái Model</div></div>
+                        <i class="fas fa-times-circle bg-icon-decoration text-danger"></i>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('patients_list', filter='warning') }}" class="text-decoration-none">
+                    <div class="stat-card-new card-orange">
+                        <div class="icon-box-new"><i class="fas fa-bell"></i></div>
+                        <div>
+                            <div class="text-value">{{ warning_count if warning_count else '--' }}</div>
+                            <div class="text-label">Cảnh báo mới</div>
+                        </div>
+                        <i class="fas fa-exclamation-triangle bg-icon-decoration text-warning"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="soft-card position-relative">      
+                    {% if not model_status %}
+                    <div class="position-absolute top-0 start-0 w-100 h-100 bg-white bg-opacity-75 d-flex align-items-center justify-content-center" 
+                        style="z-index: 10; border-radius: var(--card-radius); backdrop-filter: blur(2px);">
+                        <div class="text-center p-4">
+                            <div class="mb-3 text-secondary opacity-50">
+                                <i class="fas fa-server fa-4x"></i>
+                            </div>
+                            <h5 class="fw-bold text-danger">Hệ thống đang Offline</h5>
+                            <p class="text-muted small mb-0">Đang bảo trì<br>Thử lại sau.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex align-items-center mb-4 border-bottom pb-3">
+                        <i class="fas fa-user-plus text-primary fs-4 me-3"></i>
+                        <h5 class="fw-bold m-0 text-dark">Hồ sơ & Hình ảnh</h5>
+                    </div>
+                    <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                        <fieldset {% if not model_status %}disabled{% endif %}>  
+                            <div class="mb-3">
+                                <label class="form-label">Mã bệnh nhân</label>
+                                <div class="input-group search-group">
+                                    <input type="text" name="patient_id" id="pId" class="form-control" placeholder="Nhập mã..." autocomplete="off">
+                                    <button class="btn btn-search" type="button" onclick="searchById()">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text text-muted small fst-italic ms-1">Để trống sẽ tự động tạo mã mới.</div>
+                            </div>
+                            <div class="mb-3 position-relative">
+                                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="name" id="pName" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" oninput="suggestNames()">
+                                <div id="nameSuggestions" class="suggestions-box"></div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-7">
+                                    <label class="form-label small fw-bold text-muted">Ngày sinh *</label>
+                                    <div class="d-flex gap-1">
+                                        <input type="text" name="dob_d" id="dob_d" class="form-control text-center px-1 fw-bold" 
+                                            placeholder="DD" maxlength="2" inputmode="numeric" required 
+                                            onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'd')">      
+                                        <input type="text" name="dob_m" id="dob_m" class="form-control text-center px-1 fw-bold" 
+                                            placeholder="MM" maxlength="2" inputmode="numeric" required 
+                                            onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'm')">
+                                        <input type="text" name="dob_y" id="dob_y" class="form-control text-center px-1 fw-bold" 
+                                            placeholder="YYYY" maxlength="4" inputmode="numeric" required 
+                                            onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'y')">
+                                    </div>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label small fw-bold text-muted">Giới tính *</label>
+                                    <select name="gender" id="pGender" class="form-select">
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3 p-3 bg-white rounded border" style="border: 2px dashed #e5e7eb !important;">
+                                <label class="form-label small fw-bold text-muted mb-2">Địa chỉ liên hệ *</label>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <div class="autocomplete-wrapper">
+                                            <input type="text" class="form-control" id="province" placeholder="Nhập hoặc chọn Tỉnh/TP" autocomplete="off" required>
+                                            <div id="provinceList" class="custom-dropdown-list"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="autocomplete-wrapper">
+                                            <input type="text" class="form-control" id="ward" placeholder="Chọn Phường/Xã" autocomplete="off" required disabled>
+                                            <div id="wardList" class="custom-dropdown-list"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control" id="house_address" placeholder="Số nhà, đường, thôn..." required>
+                                <input type="hidden" name="address" id="pAddress">
+                            </div>
+                            <div class="mb-4"><label class="form-label">Triệu chứng lâm sàng</label><textarea name="symptoms" class="form-control" rows="2" placeholder="Mô tả triệu chứng..."></textarea></div>
+                            <div class="mb-4">
+                                <label class="form-label">File X-Quang <span class="text-danger">*</span></label>
+                                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-cloud-upload-alt text-primary fa-3x mb-3"></i>
+                                    <div class="fw-bold text-dark">Chọn file (Tối đa 5 ảnh)</div>
+                                    <div class="small text-muted mb-2">Hỗ trợ DICOM/JPG</div>
+                                    <input type="file" name="file" id="fileInput" class="d-none" multiple onchange="handleFileSelect(this)">
+                                    <div id="fileList" class="file-list-display"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="validateAndSubmit()" class="btn btn-primary-soft"><i class="fas fa-paper-plane me-2"></i> Lưu & Phân tích ngay</button>
+                        </fieldset> </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="soft-card">
+                    <div class="d-flex align-items-center mb-4 justify-content-between border-bottom pb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-images text-success fs-4 me-3"></i>
+                            <h5 class="fw-bold m-0 text-dark">Kết quả chẩn đoán</h5>
+                        </div>
+                        {% if patient %}
+                            <span class="badge bg-success bg-opacity-25 text-success badge-pill border border-success border-opacity-25"><i class="fas fa-check me-1"></i> Hoàn tất ({{ results|length }} ảnh)</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary badge-pill">Chờ dữ liệu</span>
+                        {% endif %}
+                    </div>  
+                    <div class="flex-grow-1 d-flex flex-column justify-content-center">
+                        {% if patient and results %}
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center gap-2 mb-2"><span class="badge bg-light text-dark border font-monospace">ID: {{ patient.unique_id }}</span></div>
+                                <h4 class="fw-bold text-dark mb-0">{{ patient.name }}</h4>
+                                <div class="small text-muted mt-1">
+                                    <i class="fas fa-birthday-cake me-1"></i> {{ patient.dob }} ({{ patient.age }} tuổi) 
+                                    <span class="mx-2">|</span> 
+                                    <i class="fas fa-venus-mars me-1"></i> {{ patient.gender }}
+                                </div>
+                                <div class="small text-muted mt-1"><i class="fas fa-map-marker-alt me-1"></i> {{ patient.address }}</div>
+                            </div>
+                            <div class="horizontal-scroll-wrapper">
+                                {% for res in results %}
+                                <div class="result-card-item">
+                                    <a href="{{ url_for('static', filename=res.result_path) }}" target="_blank"><img src="{{ url_for('static', filename=res.result_path) }}" class="result-thumb" alt="Result"></a>
+                                    <div class="p-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2"><span class="badge bg-light text-dark border text-truncate" style="max-width: 120px;" title="{{ res.image_name }}">{{ res.image_name }}</span><small class="text-muted" style="font-size: 0.7rem;">Vừa xong</small></div>
+                                        <h5 class="fw-bold {{ 'text-danger' if res.ai_result != 'Normal' else 'text-success' }} mb-1">{{ res.ai_result }}</h5>
+                                        <div class="d-flex align-items-center justify-content-between mt-2"><div class="progress flex-grow-1 me-2" style="height: 6px;"><div class="progress-bar {{ 'bg-danger' if res.ai_result != 'Normal' else 'bg-success' }}" role="progressbar" style="width: {{ (res.confidence * 100)|int }}%"></div></div><span class="small fw-bold text-muted">{{ (res.confidence * 100)|int }}%</span></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="alert bg-light border mt-4 small text-muted text-center py-2"><i class="fas fa-arrows-alt-h me-2"></i> Kéo sang ngang để xem thêm ảnh. Click vào ảnh để phóng to.</div>
+                        {% else %}
+                            <div class="text-center opacity-50 py-5">
+                                <div class="bg-light rounded-circle p-4 d-inline-block mb-3"><i class="fas fa-layer-group fa-4x text-secondary"></i></div>
+                                <h6 class="fw-bold text-muted">Chưa có kết quả</h6>
+                                <p class="small text-muted mb-0">Vui lòng nhập thông tin và tải ảnh lên.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/select2.min.js') }}"></script>
+    <script>
+        let allProvinces = [];
+        let allWards = [];
+        let isSubmitting = false;
+        const fileStorage = new DataTransfer(); 
+        $(document).ready(function() {
+            $.getJSON('/api/get_provinces', function(data) {
+                allProvinces = data; 
+            });
+            setupAutocomplete('#province', '#provinceList', () => allProvinces, function(selectedVal) {
+                loadWards(selectedVal); 
+            });
+            $('#province').on('input', function() {
+                const currentVal = $(this).val();
+                if (!allProvinces.includes(currentVal)) {
+                    $("#ward").val('').prop('disabled', true);
+                    allWards = []; 
+                } else {
+                    loadWards(currentVal); 
+                }
+            });
+            setupAutocomplete('#ward', '#wardList', () => allWards, function(selectedVal) {
+            });
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.autocomplete-wrapper').length) {
+                    $('.custom-dropdown-list').hide();
+                }
+            });
+        });
+        function setupAutocomplete(inputId, listId, dataGetter, onSelectCallback) {
+            const $input = $(inputId);
+            const $list = $(listId);
+            let currentFocus = -1; 
+            $input.on('input click focus', function() {
+                const query = removeAccents($(this).val().toLowerCase());
+                const data = dataGetter();
+                currentFocus = -1;
+                if (!data || data.length === 0) return;
+                const matches = data.filter(item => 
+                    removeAccents(item.toLowerCase()).includes(query)
+                );
+                renderDropdown($list, matches, $input, onSelectCallback);
+            });
+            $input.on('keydown', function(e) {
+                let items = $list.find('.dropdown-item');
+                if (e.keyCode == 40) { 
+                    currentFocus++;
+                    addActive(items);
+                } else if (e.keyCode == 38) { 
+                    currentFocus--;
+                    addActive(items);
+                } else if (e.keyCode == 13) {
+                    e.preventDefault(); 
+                    if (currentFocus > -1) {
+                        if (items) items[currentFocus].click();
+                    }
+                }
+            });
+            function addActive(items) {
+                if (!items) return false;
+                removeActive(items);
+                if (currentFocus >= items.length) currentFocus = 0;
+                if (currentFocus < 0) currentFocus = (items.length - 1);
+                $(items[currentFocus]).addClass("active-item");
+                items[currentFocus].scrollIntoView({block: 'nearest'});
+            }
+            function removeActive(items) {
+                items.removeClass("active-item");
+            }
+        }
+        function renderDropdown($list, items, $input, callback) {
+            $list.empty();
+            if (items.length === 0) {
+                $list.hide();
+                return;
+            }
+            items.forEach(item => {
+                const $div = $('<div>').addClass('dropdown-item').text(item);
+                $div.on('click', function() {
+                    $input.val(item);
+                    $list.hide();
+                    if (callback) callback(item);
+                });
+                $list.append($div);
+            });
+            $list.show();
+        }
+        function loadWards(ten_tinh, callback) {
+            const $wardInput = $("#ward");
+            $wardInput.val('').prop('disabled', true);
+            allWards = []; 
+            if (ten_tinh) {
+                $.getJSON('/api/get_wards/' + encodeURIComponent(ten_tinh), function(data_wards) {
+                    if (data_wards && data_wards.length > 0) {
+                        allWards = data_wards;
+                        $wardInput.prop('disabled', false);
+                        if (callback) callback();
+                    }
+                });
+            }
+        }
+        function removeAccents(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+        }
+        function searchById() {
+            const id = document.getElementById('pId').value.trim();
+            if(!id) return; 
+            $.getJSON('/api/get_patient_by_id/' + id, function(data) {
+                if(data.found) { fillFormData(data); } 
+                else { alert("Không tìm thấy hồ sơ với mã này!"); }
+            });
+        }
+        function fillFormData(data) {
+            document.getElementById('pName').value = data.name;
+            document.getElementById('pGender').value = data.gender;
+            if(data.dob) {
+                const parts = data.dob.split('/');
+                if(parts.length === 3) {
+                    document.getElementById('dob_d').value = parts[0];
+                    document.getElementById('dob_m').value = parts[1];
+                    document.getElementById('dob_y').value = parts[2];
+                }
+            }
+            if(data.address) {
+                const parts = data.address.split(', ');
+                if(parts.length >= 3) {
+                    const tinh = parts[parts.length - 1];
+                    const phuong = parts[parts.length - 2];
+                    const sonha = parts.slice(0, parts.length - 2).join(', ');
+                    $("#province").val(tinh).trigger('input'); 
+                    setTimeout(() => {
+                        $("#ward").val(phuong);
+                    }, 300);
+                    document.getElementById('house_address').value = sonha;
+                }
+            }
+        }
+
+        let debounceTimer;
+        function suggestNames() {
+            clearTimeout(debounceTimer);
+            const query = document.getElementById('pName').value.trim();
+            const box = document.getElementById('nameSuggestions');
+            if(query.length < 2) { box.style.display = 'none'; return; }
+            debounceTimer = setTimeout(() => {
+                $.getJSON('/api/search_patients?q=' + encodeURIComponent(query), function(results) {
+                    box.innerHTML = '';
+                    if(results.length > 0) {
+                        results.forEach(p => {
+                            const html = `
+                                <div class="suggestion-item" onclick='selectPatient(${JSON.stringify(p)})'>
+                                    <div><strong>${p.name}</strong> - <span class="small text-muted">${p.dob}</span><div class="small text-muted text-truncate" style="max-width: 250px;">${p.address}</div></div>
+                                </div>`;
+                            box.innerHTML += html;
+                        });
+                        box.style.display = 'block';
+                    } else { box.style.display = 'none'; }
+                });
+            }, 300);
+        }
+        function selectPatient(data) {
+            document.getElementById('pId').value = data.id;
+            fillFormData(data);
+            document.getElementById('nameSuggestions').style.display = 'none';
+        }
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('pName').contains(e.target)) {
+                document.getElementById('nameSuggestions').style.display = 'none';
+            }
+        });
+        function handleFileSelect(input) {
+            const newFiles = input.files;
+            if (fileStorage.files.length + newFiles.length > 5) { alert("Tối đa 5 ảnh!"); input.files = fileStorage.files; return; }
+            for (let i=0; i<newFiles.length; i++) { fileStorage.items.add(newFiles[i]); }
+            input.files = fileStorage.files;
+            const list = document.getElementById('fileList'); list.innerHTML = "";
+            for (let i=0; i<fileStorage.files.length; i++) {
+                list.innerHTML += `<div class='file-item'><i class='fas fa-image'></i> ${fileStorage.files[i].name}</div>`;
+            }
+        }
+        function validateAndSubmit() {
+            if (isSubmitting) return;
+            const house = document.getElementById('house_address').value.trim();
+            const ward = $("#ward").val();
+            const province = $("#province").val();
+            const finalAddress = (house && ward && province) ? `${house}, ${ward}, ${province}` : "";
+            document.getElementById('pAddress').value = finalAddress;
+            const d = document.getElementById('dob_d').value;
+            const m = document.getElementById('dob_m').value;
+            const y = document.getElementById('dob_y').value;
+            let errors = [];
+            if (!document.getElementById('pName').value) errors.push("Họ và tên");
+            if (!d || !m || !y) errors.push("Ngày sinh đầy đủ");
+            if (!finalAddress) errors.push("Địa chỉ (Đủ 3 thông tin)");
+            if (document.getElementById('fileInput').files.length === 0) errors.push("File ảnh");
+            if (errors.length > 0) { alert("Thiếu thông tin:\n- " + errors.join("\n- ")); return; }
+            isSubmitting = true;
+            const btn = document.querySelector('.btn-primary-soft');
+            if(btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Đang xử lý...'; btn.style.opacity = '0.7'; btn.disabled = true; }
+            document.getElementById('uploadForm').submit();
+        }
+        function saveOldValue(el) { el.oldValue = el.value; }
+        function blockInvalid(el, type) {
+            if (/[^0-9]/.test(el.value)) { el.value = el.oldValue; return; }
+            const val = parseInt(el.value) || 0;
+            if (type === 'd' && val > 31) { el.value = el.oldValue; return; }
+            if (type === 'm' && val > 12) { el.value = el.oldValue; return; }
+            const dInput = document.getElementById('dob_d');
+            const mInput = document.getElementById('dob_m');
+            const yInput = document.getElementById('dob_y');
+            const d = parseInt(dInput.value) || 0;
+            const m = parseInt(mInput.value) || 0;
+            const y = parseInt(yInput.value) || 0;
+            if (d > 0 && m > 0) {
+                const checkYear = y > 0 ? y : 2024; 
+                const maxDays = new Date(checkYear, m, 0).getDate();
+                if (d > maxDays) { el.value = el.oldValue; return; }
+            }
+            if (y > 0) {
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const checkD = d > 0 ? d : 1;
+                const checkM = m > 0 ? m - 1 : 0;
+                const inputDate = new Date(y, checkM, checkD);
+                if (inputDate > today) { el.value = el.oldValue; return; }
+            }
+            el.oldValue = el.value;
+        }
+    </script>
+    <script>
+        function saveOldValue(el) {
+            el.oldValue = el.value;
+        }
+        function blockInvalid(el, type) {
+            if (/[^0-9]/.test(el.value)) { el.value = el.oldValue; return; }
+            const val = parseInt(el.value) || 0;
+            if (type === 'd' && val > 31) { el.value = el.oldValue; return; }
+            if (type === 'm' && val > 12) { el.value = el.oldValue; return; }
+            const dInput = document.getElementById('dob_d');
+            const mInput = document.getElementById('dob_m');
+            const yInput = document.getElementById('dob_y');
+            const d = parseInt(dInput.value) || 0;
+            const m = parseInt(mInput.value) || 0;
+            const y = parseInt(yInput.value) || 0;
+            if (d > 0 && m > 0) {
+                const checkYear = y > 0 ? y : 2024; 
+                const maxDays = new Date(checkYear, m, 0).getDate();
+                if (d > maxDays) { el.value = el.oldValue; return; }
+            }
+            if (y > 0) {
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const checkD = d > 0 ? d : 1;
+                const checkM = m > 0 ? m - 1 : 0;
+                const inputDate = new Date(y, checkM, checkD);
+                if (inputDate > today) {
+                    el.value = el.oldValue; 
+                    return;
+                }
+            }
+            el.oldValue = el.value;
+        }
+    </script>
+    
+</body>
+</html>

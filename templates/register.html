@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký thành viên - AI Medical</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <style>
+        .autocomplete-wrapper { position: relative; }
+        .custom-dropdown-list {
+            position: absolute;
+            top: 100%; left: 0; right: 0;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            margin-top: 2px;
+        }
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+            font-size: 0.9rem;
+            color: #4b5563;
+            transition: 0.2s;
+        }
+        .dropdown-item:hover, .dropdown-item.active-item {
+            background-color: #eef2ff;
+            color: #0d6efd;
+            font-weight: 700;
+        }
+        .custom-dropdown-list::-webkit-scrollbar { width: 6px; }
+        .custom-dropdown-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        body, html {
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background-color: #fff;
+            margin: 0; padding: 0;
+        }
+        .main-container {
+            height: 100vh;
+            overflow: hidden;
+        }
+        .bg-side {
+            background-image: url("{{ url_for('static', filename='images/bg-register.jpg') }}");;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 50px;
+            color: white;
+            height: 100%;
+        }
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(13, 110, 253, 0.9), rgba(13, 202, 240, 0.7));
+            z-index: 1;
+        }
+        .brand-content { position: relative; z-index: 2; }
+        .testimonial {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #fff;
+            margin-top: auto;
+        }
+        .form-side {
+            background-color: #f8faff;
+            height: 100vh;
+            overflow-y: auto; 
+            padding: 40px 20px;
+            display: block;
+        }
+        .form-wrapper {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+            margin: 0 auto; /* Căn giữa form */
+            animation: fadeInRight 0.6s ease-out;
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .form-header { margin-bottom: 30px; text-align: center; }
+        .form-header h3 { font-weight: 800; color: #1f2937; }
+        .form-header p { color: #6c757d; }
+        .section-label {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+            color: #adb5bd; font-weight: 700; margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0; padding-bottom: 5px;
+        }
+        .form-label { font-weight: 700; font-size: 0.9rem; color: #4b5563; margin-bottom: 5px; }
+        .form-control, .form-select {
+            border-radius: 10px; padding: 12px 15px;
+            border: 1px solid #e5e7eb; background-color: #f9fafb;
+            transition: all 0.3s; font-weight: 600;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #fff; border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+        .btn-register {
+            background: linear-gradient(90deg, #0d6efd, #0099ff);
+            border: none; padding: 14px; font-weight: 700; font-size: 1.1rem;
+            border-radius: 50px; box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            transition: 0.3s; width: 100%;
+        }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13, 110, 253, 0.4); }
+        @media (max-width: 992px) {
+            .bg-side { display: none; }
+            .form-side { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="row g-0 main-container">
+        <div class="col-lg-5 bg-side">
+            <div class="bg-overlay"></div>
+            <div class="brand-content">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.5rem;"><i class="fas fa-robot"></i></div>
+                    <h2 class="fw-bold mb-0">AI Medical</h2>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">Tham gia mạng lưới y tế thông minh</h1>
+                <p class="lead opacity-90">Hệ thống hỗ trợ chẩn đoán hình ảnh hàng đầu dành cho chuyên gia.</p>
+            </div>
+            <div class="brand-content testimonial">
+                <p class="fst-italic mb-2">"Công nghệ giúp chúng ta chẩn đoán nhanh hơn, chính xác hơn và cứu sống nhiều người hơn."</p>
+                <div class="d-flex align-items-center"><div class="fw-bold">— TS. BS. Nguyễn Văn A</div><small class="ms-2 opacity-75">(Bệnh viện TW)</small></div>
+            </div>
+        </div>
+        <div class="col-lg-7 form-side">
+            <div class="form-wrapper">
+                <div class="form-header">
+                    <h3>Tạo tài khoản mới</h3>
+                    <p>Nhập thông tin chi tiết để xác minh hồ sơ bác sĩ</p>
+                </div>
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}<div class="alert alert-warning text-center rounded-pill py-2 small fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>{{ messages[0] }}</div>{% endif %}
+                {% endwith %}
+                <form method="POST" id="registerForm" onsubmit="combineAddress()">
+                    <div class="section-label text-primary">1. Thông tin Bác sĩ</div>
+                    <div class="row mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label">Họ và tên đầy đủ <span class="text-danger">*</span></label>
+                            <input type="text" name="full_name" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Ngày sinh <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-2">
+                                <input type="text" name="dob_d" id="dob_d" class="form-control text-center px-1 fw-bold" 
+                                    placeholder="DD" maxlength="2" inputmode="numeric" required 
+                                    onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'd')">
+                                <input type="text" name="dob_m" id="dob_m" class="form-control text-center px-1 fw-bold" 
+                                    placeholder="MM" maxlength="2" inputmode="numeric" required 
+                                    onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'm')">
+                                <input type="text" name="dob_y" id="dob_y" class="form-control text-center px-1 fw-bold" 
+                                    placeholder="YYYY" maxlength="4" inputmode="numeric" required 
+                                    onkeydown="saveOldValue(this)" oninput="blockInvalid(this, 'y')">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nơi công tác</label>
+                        <input type="text" name="workplace" class="form-control" placeholder="VD: Phòng khám Đa khoa Quốc tế...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số Hotline phòng khám</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="fas fa-phone"></i>
+                            </span>
+                            <input type="text" 
+                                name="phone" 
+                                class="form-control border-start-0 ps-0 shadow-none" 
+                                placeholder="Ví dụ: 0912345678" 
+                                required
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                                pattern="[0-9]{10,11}"
+                                title="Vui lòng chỉ nhập số (từ 10 đến 11 chữ số)">
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white rounded mb-4" style="border: 2px dashed #e5e7eb;">
+                        <label class="form-label text-primary mb-3"><i class="fas fa-map-marker-alt me-2"></i>Địa chỉ liên hệ</label>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Tỉnh / Thành phố</label>
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" class="form-control" id="province" placeholder="Nhập hoặc chọn..." autocomplete="off" required>
+                                    <div id="provinceList" class="custom-dropdown-list"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Phường / Xã</label>
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" class="form-control" id="ward" placeholder="Chọn Phường/Xã" autocomplete="off" required disabled>
+                                    <div id="wardList" class="custom-dropdown-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label small text-muted">Số nhà, tên đường</label>
+                            <input type="text" class="form-control" id="house_address" placeholder="VD: Số 10, Đường Lê Lợi..." required>
+                        </div>
+                        <input type="hidden" name="clinic_address" id="final_address">
+                    </div>
+                    <div class="section-label text-primary mt-4">2. Thông tin Đăng nhập</div>
+                    <div class="mb-3">
+                        <label class="form-label">Email<span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                            <input type="email" name="email" class="form-control border-start-0 ps-0" placeholder="doctor@email.com" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input type="text" name="username" class="form-control" placeholder="username" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" name="password" class="form-control" placeholder="••••••" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-register w-100 text-white">
+                        Đăng Ký Tài Khoản <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                    <div class="text-center mt-4 small">
+                        <span class="text-muted">Đã có tài khoản?</span>
+                        <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold ms-1 text-primary">Đăng nhập ngay</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script>
+        let allProvinces = [];
+        let allWards = [];
+        $(document).ready(function() {
+            $.getJSON('/api/get_provinces', function(data) {
+                allProvinces = data;
+            });
+            setupAutocomplete('#province', '#provinceList', () => allProvinces, function(selectedVal) {
+                loadWards(selectedVal);
+            });
+            $('#province').on('input', function() {
+                const currentVal = $(this).val();
+                if (!allProvinces.includes(currentVal)) {
+                    $("#ward").val('').prop('disabled', true);
+                    allWards = []; 
+                } else {
+                    loadWards(currentVal);
+                }
+            });
+            setupAutocomplete('#ward', '#wardList', () => allWards, function(selectedVal) {
+            });
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.autocomplete-wrapper').length) {
+                    $('.custom-dropdown-list').hide();
+                }
+            });
+        });
+        function loadWards(ten_tinh) {
+            const $wardInput = $("#ward");
+            $wardInput.val('').prop('disabled', true);
+            allWards = []; 
+            if (ten_tinh) {
+                $.getJSON('/api/get_wards/' + encodeURIComponent(ten_tinh), function(data_wards) {
+                    if (data_wards && data_wards.length > 0) {
+                        allWards = data_wards;
+                        $wardInput.prop('disabled', false);
+                    }
+                });
+            }
+        }
+        function setupAutocomplete(inputId, listId, dataGetter, onSelectCallback) {
+            const $input = $(inputId);
+            const $list = $(listId);
+            let currentFocus = -1;
+            $input.on('input click focus', function() {
+                const query = removeAccents($(this).val().toLowerCase());
+                const data = dataGetter();
+                currentFocus = -1; 
+                if (!data || data.length === 0) return;
+                const matches = data.filter(item => 
+                    removeAccents(item.toLowerCase()).includes(query)
+                );
+                renderDropdown($list, matches, $input, onSelectCallback);
+            });
+            $input.on('keydown', function(e) {
+                let items = $list.find('.dropdown-item');
+                if (e.keyCode == 40) { 
+                    currentFocus++;
+                    addActive(items);
+                } else if (e.keyCode == 38) {
+                    currentFocus--;
+                    addActive(items);
+                } else if (e.keyCode == 13) {
+                    e.preventDefault();
+                    if (currentFocus > -1 && items) items[currentFocus].click();
+                }
+            });
+            function addActive(items) {
+                if (!items) return false;
+                items.removeClass("active-item");
+                if (currentFocus >= items.length) currentFocus = 0;
+                if (currentFocus < 0) currentFocus = (items.length - 1);
+                $(items[currentFocus]).addClass("active-item");
+                items[currentFocus].scrollIntoView({block: 'nearest'});
+            }
+        }
+        function renderDropdown($list, items, $input, callback) {
+            $list.empty();
+            if (items.length === 0) { $list.hide(); return; }
+            items.forEach(item => {
+                const $div = $('<div>').addClass('dropdown-item').text(item);
+                $div.on('click', function() {
+                    $input.val(item);
+                    $list.hide();
+                    if (callback) callback(item);
+                });
+                $list.append($div);
+            });
+            $list.show();
+        }
+        function removeAccents(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+        }
+        function combineAddress() {
+            var house = document.getElementById("house_address").value.trim();
+            var ward = $("#ward").val();
+            var province = $("#province").val();
+            if (!allProvinces.includes(province) || (allWards.length > 0 && !allWards.includes(ward))) {
+                alert("Vui lòng chọn Tỉnh/Thành phố và Phường/Xã từ danh sách gợi ý.");
+                event.preventDefault(); // Ngăn submit
+                return false;
+            }
+            if(house && ward && province) {
+                document.getElementById("final_address").value = `${house}, ${ward}, ${province}`;
+            }
+        }
+        $('#dob_d, #dob_m').on('input', function() {
+            if (this.value.length === this.maxLength) {
+                $(this).next('input').focus();
+            }
+        });
+    </script>
+    <script>
+        function saveOldValue(el) {
+            el.oldValue = el.value;
+        }
+        function blockInvalid(el, type) {
+            if (/[^0-9]/.test(el.value)) { el.value = el.oldValue; return; }
+            const val = parseInt(el.value) || 0;
+            if (type === 'd' && val > 31) { el.value = el.oldValue; return; }
+            if (type === 'm' && val > 12) { el.value = el.oldValue; return; }
+            const dInput = document.getElementById('dob_d');
+            const mInput = document.getElementById('dob_m');
+            const yInput = document.getElementById('dob_y');
+            const d = parseInt(dInput.value) || 0;
+            const m = parseInt(mInput.value) || 0;
+            const y = parseInt(yInput.value) || 0;
+            if (d > 0 && m > 0) {
+                const checkYear = y > 0 ? y : 2024; 
+                const maxDays = new Date(checkYear, m, 0).getDate();
+                if (d > maxDays) { el.value = el.oldValue; return; }
+            }
+            if (y > 0) {
+                const today = new Date();
+                today.setHours(0,0,0,0); 
+                const checkD = d > 0 ? d : 1;
+                const checkM = m > 0 ? m - 1 : 0;
+                const inputDate = new Date(y, checkM, checkD);
+                if (inputDate > today) {
+                    el.value = el.oldValue; 
+                    return;
+                }
+            }
+
+            el.oldValue = el.value;
+        }
+        $('#registerForm').on('submit', function(e) {
+            if ($('input[name="password"]').val() !== $('input[name="confirm_password"]').val()) {
+                alert("Mật khẩu nhập lại không khớp!");
+                e.preventDefault();
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

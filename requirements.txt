@@ -1,0 +1,14 @@
+flask
+flask-sqlalchemy
+flask-login
+flask-mail
+pydicom
+numpy
+pillow
+ultralytics
+opencv-python
+pandas
+openpyxl
+gunicorn
+python-dotenv
+werkzeug

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - AI Medical</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename= 'css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
+    <style>
+        :root {
+            --brand-color: #3b82f6; 
+            --brand-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --input-bg: #f8fafc;
+            --input-focus-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            --card-hover-shadow: 0 20px 40px -12px rgba(59, 130, 246, 0.15);
+        }
+        body, html {
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .row-full-height { height: 100vh; }
+        .left-side {
+            background-image: url("{{ url_for('static', filename='images/bg-medical.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 80px;
+            color: white;
+            overflow: hidden;
+        }
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(30, 58, 138, 0.4) 100%);
+            z-index: 1;
+        }
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            filter: blur(60px);
+            opacity: 0.4;
+            z-index: 1;
+            animation: float 10s infinite ease-in-out;
+        }
+        .circle-1 { width: 300px; height: 300px; top: -50px; right: -50px; animation-delay: 0s; }
+        .circle-2 { width: 200px; height: 200px; bottom: 10%; left: 10%; background: #34d399; animation-delay: -5s; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+        .glass-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .right-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            position: relative;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+            animation: fadeInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 900; /* Extra Bold */
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+        .welcome-subtitle {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+        .input-group-premium {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        .input-icon-wrapper {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.2rem;
+            transition: 0.3s ease;
+            z-index: 2;
+        }
+        .form-control-premium {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            padding: 16px 16px 16px 50px; 
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .form-control-premium::placeholder {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .form-control-premium:focus {
+            background: #fff;
+            border-color: var(--brand-color);
+            box-shadow: var(--input-focus-shadow);
+            outline: none;
+        }
+        .form-control-premium:focus + .input-icon-wrapper,
+        .input-group-premium:focus-within .input-icon-wrapper {
+            color: var(--brand-color);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .btn-premium {
+            width: 100%;
+            padding: 16px;
+            background: var(--brand-gradient);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-premium:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.5);
+        }
+        .btn-premium::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-premium:hover::after { left: 100%; }
+        .account-box {
+            background: #fff;
+            border: 2px solid #f1f5f9;
+            border-radius: 20px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .account-box:hover {
+            border-color: var(--brand-color);
+            background: #f8fafc;
+            transform: translateY(-4px);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .avatar-circle {
+            width: 55px; height: 55px;
+            background: linear-gradient(135deg, #bfdbfe 0%, #eff6ff 100%);
+            color: var(--brand-color);
+            font-weight: 900;
+            font-size: 1.4rem;
+            border-radius: 18px; /* Bo góc vuông mềm */
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1);
+        }
+        .acc-info { flex-grow: 1; }
+        .acc-name { font-weight: 800; color: var(--text-primary); font-size: 1.05rem; }
+        .acc-user { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
+        .remove-acc {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #cbd5e1;
+            transition: 0.2s;
+        }
+        .remove-acc:hover { background: #fee2e2; color: #ef4444; }
+        .hidden { display: none !important; }
+        .text-link { color: var(--brand-color); text-decoration: none; font-weight: 800; transition: 0.2s; }
+        .text-link:hover { color: #1d4ed8; text-decoration: underline; }
+        .forgot-link { color: #94a3b8; font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+        .forgot-link:hover { color: var(--brand-color); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+        @media (max-width: 992px) { .left-side { display: none; } }
+        input::-ms-reveal,
+        input::-ms-clear {
+            display: none;
+        }
+
+        input::-webkit-contacts-auto-fill-button,
+        input::-webkit-credentials-auto-fill-button {
+            visibility: hidden;
+            display: none !important;
+            pointer-events: none;
+        }
+
+        /* Đảm bảo ô input có đủ khoảng trống bên phải để không đè chữ vào icon */
+        .form-control-premium {
+            padding-right: 45px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid g-0 row-full-height">
+        <div class="row g-0 h-100">      
+            <div class="col-lg-7 left-side">
+                <div class="overlay"></div>
+                <div class="decoration-circle circle-1"></div>
+                <div class="decoration-circle circle-2"></div>
+                <div class="hero-content">
+                    <div class="glass-box">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow-lg" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="ms-3 text-white">
+                                <div class="fw-bold text-uppercase small" style="letter-spacing: 2px; opacity: 0.8;">Hệ thống</div>
+                                <div class="fs-3 fw-bolder">AI Medical Pro</div>
+                            </div>
+                        </div>
+                        <h2 class="display-6 fw-bold mb-3" style="line-height: 1.3;">Công nghệ y tế cho<br>tương lai sức khỏe.</h2>
+                        <p class="mb-0 fs-5" style="opacity: 0.85; font-weight: 300;">
+                            "Hỗ trợ chẩn đoán chính xác đến 99% nhờ mô hình Deep Learning thế hệ mới. Đơn giản hóa quy trình, tối ưu hóa thời gian."
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 right-side">
+                <div class="login-container">
+                    <div id="account-list-view" class="hidden">
+                        <div class="text-center mb-5">
+                            <div class="mb-3 d-inline-block p-3 rounded-circle bg-light text-primary fs-3">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h2 class="welcome-title" style="font-size: 1.8rem;">Chọn tài khoản</h2>
+                            <p class="welcome-subtitle">Chào mừng trở lại! Bạn muốn đăng nhập với?</p>
+                        </div>
+                        <div id="saved-accounts-container">
+                            </div>
+                        <button class="btn btn-light w-100 py-3 rounded-pill fw-bold text-secondary mt-3 border border-2 border-light shadow-sm" onclick="showLoginForm()" style="transition: 0.3s">
+                            <i class="fas fa-plus-circle me-2"></i> Đăng nhập tài khoản khác
+                        </button>
+                    </div>
+                    <div id="login-form-view">
+                        <div class="mb-5">
+                            <h1 class="welcome-title">Xin chào, Bác sĩ! 👋</h1>
+                            <p class="welcome-subtitle">Vui lòng nhập thông tin xác thực để truy cập.</p>
+                        </div>
+                        <div id="alert-msg">
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} d-flex align-items-center p-3 rounded-4 shadow-sm border-0 mb-4 fw-bold small" role="alert">
+                                            <i class="fas {{ 'fa-exclamation-circle' if category == 'error' else 'fa-check-circle' }} me-3 fs-5"></i>
+                                            <div>{{ message }}</div>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        <form id="mainLoginForm" onsubmit="handleLoginSubmit(event)">
+                            <div class="input-group-premium">
+                                <input type="text" name="username" id="username" class="form-control-premium" placeholder="Tên đăng nhập" required>
+                                <i class="fas fa-user input-icon-wrapper"></i>
+                            </div>
+                            <div class="input-group-premium mb-2" style="position: relative; display: flex; align-items: center;">
+                                <i class="fas fa-lock input-icon-wrapper"></i>
+                                <input type="password" name="password" id="password" class="form-control-premium" placeholder="Mật khẩu" required style="width: 100%;">
+                                <i class="fas fa-eye" id="togglePassword" 
+                                style="position: absolute; right: 15px; cursor: pointer; color: #64748b; z-index: 10;"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remember" id="rememberMe" style="cursor: pointer;">
+                                    <label class="form-check-label small fw-bold text-secondary user-select-none" for="rememberMe" style="cursor: pointer;">Ghi nhớ tôi</label>
+                                </div>
+                                <a href="{{ url_for('forgot_password') }}" class="forgot-link">Quên mật khẩu?</a>
+                            </div>
+                            <button type="submit" class="btn-premium" id="btnLogin">
+                                Đăng nhập hệ thống <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            <div class="text-center mt-5">
+                                <p class="text-secondary fw-bold small">Chưa có tài khoản? <a href="{{ url_for('register') }}" class="text-link ms-1">Đăng ký ngay</a></p>
+                            </div>
+                            <div id="backToListBtn" class="text-center mt-3 hidden">
+                                <a href="#" onclick="showAccountList()" class="small fw-bold text-secondary text-decoration-none hover-primary">
+                                    <i class="fas fa-long-arrow-alt-left me-1"></i> Quay lại chọn tài khoản
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script>
+        const newUser = "{{ new_user['username'] }}";
+        const newName = "{{ new_user['name'] }}";
+        if (newUser && newName) {
+            saveAccountLocally(newUser, newName, null);
+        }
+        function saveAccountLocally(username, name, token) {
+            let accounts = JSON.parse(localStorage.getItem('ai_medical_accounts') || '[]');
+            accounts = accounts.filter(acc => acc.username !== username);
+            accounts.unshift({
+                username: username,
+                name: name,
+                token: token,
+                avatar: name.charAt(0).toUpperCase()
+            });
+            localStorage.setItem('ai_medical_accounts', JSON.stringify(accounts));
+        }
+        function removeAccount(e, username) {
+            e.stopPropagation();
+            let accounts = JSON.parse(localStorage.getItem('ai_medical_accounts') || '[]');
+            accounts = accounts.filter(acc => acc.username !== username);
+            localStorage.setItem('ai_medical_accounts', JSON.stringify(accounts));
+            renderAccountList();
+        }
+        function renderAccountList() {
+            const accounts = JSON.parse(localStorage.getItem('ai_medical_accounts') || '[]');
+            const container = document.getElementById('saved-accounts-container');
+            container.innerHTML = '';
+            if (accounts.length === 0) {
+                showLoginForm();
+                return;
+            }
+            document.getElementById('account-list-view').classList.remove('hidden');
+            document.getElementById('login-form-view').classList.add('hidden');
+            accounts.forEach(acc => {
+                const badge = acc.token ? '<i class="fas fa-bolt text-warning ms-2" title="Đăng nhập một chạm"></i>' : '';
+                const html = `
+                    <div class="account-box" onclick="handleAccountClick('${acc.username}', '${acc.token || ''}')">
+                        <div class="avatar-circle">${acc.avatar}</div>
+                        <div class="acc-info">
+                            <div class="acc-name">${acc.name} ${badge}</div>
+                            <div class="acc-user">${acc.username}</div>
+                        </div>
+                        <div class="remove-acc" onclick="removeAccount(event, '${acc.username}')" title="Xóa tài khoản này">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+        function handleAccountClick(username, token) {
+            if (token && token !== 'null') {
+                $.ajax({
+                    url: '/api/login_via_token',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ token: token }),
+                    success: function(resp) {
+                        if (resp.success) {
+                            window.location.href = "{{ url_for('dashboard') }}";
+                        } else {
+                            showLoginForm(username);
+                            alert("Phiên đăng nhập hết hạn. Vui lòng nhập mật khẩu.");
+                        }
+                    }
+                });
+            } else {
+                showLoginForm(username);
+            }
+        }
+        function showLoginForm(prefillUser = '') {
+            document.getElementById('account-list-view').classList.add('hidden');
+            document.getElementById('login-form-view').classList.remove('hidden');   
+            if (prefillUser) {
+                document.getElementById('username').value = prefillUser;
+                document.getElementById('password').focus();
+            }
+            const accounts = JSON.parse(localStorage.getItem('ai_medical_accounts') || '[]');
+            if (accounts.length > 0) {
+                document.getElementById('backToListBtn').classList.remove('hidden');
+            }
+        }
+        function showAccountList() {
+            renderAccountList();
+        }
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogin');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Đang xử lý...';
+            btn.style.opacity = '0.8';   
+            const formData = new FormData(document.getElementById('mainLoginForm'));
+            $.ajax({
+                url: "{{ url_for('login') }}",
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(resp) {
+                    if (resp.success) {
+                        saveAccountLocally(resp.username, resp.name, resp.token);
+                        window.location.href = "{{ url_for('dashboard') }}";
+                    } else {
+                        btn.innerHTML = 'Đăng nhập hệ thống <i class="fas fa-arrow-right ms-2"></i>';
+                        btn.style.opacity = '1';
+                        document.getElementById('alert-msg').innerHTML = `<div class="alert alert-danger d-flex align-items-center p-3 rounded-4 border-0 fw-bold small"><i class="fas fa-exclamation-triangle me-2"></i> Tên đăng nhập hoặc mật khẩu không đúng!</div>`;
+                    }
+                },
+                error: function() {
+                    window.location.reload();
+                }
+            });
+        }
+        $(document).ready(function() {
+            const accounts = JSON.parse(localStorage.getItem('ai_medical_accounts') || '[]');
+            if (newUser) {
+                showLoginForm(newUser);
+            } else if (accounts.length > 0) {
+                renderAccountList();
+            } else {
+                showLoginForm();
+            }
+        });
+        $('#togglePassword').on('click', function() {
+            const passwordInput = $('#password');
+            const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            
+            // Đổi icon từ mắt mở sang mắt gạch chéo
+            $(this).toggleClass('fa-eye fa-eye-slash');
+        });
+    </script>
+</body>
+</html>
