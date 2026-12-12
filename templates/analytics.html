@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+{% block title %}Hiệu năng AI, XAI & Benchmark Phần cứng - AI Medical{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1">Đánh giá Khoa học, Kiểm chứng XAI & Benchmark Phần cứng</h3>
+        <p class="text-muted small mb-0">Số liệu thực nghiệm kiểm chứng định lượng (Out-of-Sample, External Validation &amp; Giải phẫu CTR) trên <strong>{{ hw_live.device }}</strong>.</p>
+    </div>
+    {% if fb_counts.total > 0 %}
+    <a href="{{ url_for('export_active_learning') }}" class="btn btn-primary rounded-pill fw-bold shadow-sm">
+        <i class="fas fa-download me-2"></i>Xuất Dataset Active Learning (YOLO .zip — {{ fb_counts.total }} phản hồi)
+    </a>
+    {% else %}
+    <button type="button" class="btn btn-secondary rounded-pill fw-bold shadow-sm" disabled title="Chưa có phản hồi bác sĩ nào để xuất Active Learning">
+        <i class="fas fa-download me-2"></i>Xuất Dataset Active Learning (Chưa có phản hồi)
+    </button>
+    {% endif %}
+</div>
+
+<!-- 1. Bảng Ablation Study & Calibration -->
+<div class="soft-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+        <h5 class="fw-bold m-0"><i class="fas fa-flask text-primary me-2"></i>1. Nghiên cứu Ablation, FROC, AUROC &amp; Hiệu chỉnh Out-of-Sample</h5>
+        {% if eval_report is defined and eval_report is mapping and eval_report %}
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                Calibration: {{ eval_report.calibration_split_size|default('—') }} ảnh • Held-Out Test: {{ eval_report.heldout_test_split_size|default('—') }} ảnh ({{ eval_report.normal_images_in_test|default('—') }} ca bình thường)
+            </span>
+        {% endif %}
+    </div>
+
+    {% if eval_report is defined and eval_report is mapping and eval_report %}
+        {% if eval_report.leakage_disclaimer is defined and eval_report.leakage_disclaimer %}
+        <div class="alert alert-{{ 'success' if eval_report.zero_train_leakage_verified|default(false) else 'warning' }} py-2 px-3 small mb-3">
+            <i class="fas fa-info-circle me-1"></i>{{ eval_report.leakage_disclaimer }}
+        </div>
+        {% endif %}
+
+        {% if eval_report.ablation_heldout is defined and eval_report.ablation_heldout is mapping and eval_report.ablation_heldout %}
+        <div class="table-responsive mb-3">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light text-uppercase">
+                    <tr>
+                        <th>Phương pháp</th>
+                        <th class="text-end">mAP@50</th>
+                        <th class="text-end">mAP@50-95</th>
+                        <th class="text-end">F1-Score</th>
+                        <th class="text-end">Mean FROC</th>
+                        <th class="text-end">Image AUROC</th>
+                        <th class="text-end">OOS ECE ↓</th>
+                        <th class="text-end">Normal FPR ↓</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m_name, metrics in eval_report.ablation_heldout.items() %}
+                    {% if metrics is mapping %}
+                    <tr class="{{ 'table-primary fw-bold' if m_name == 'Calibrated Per-Class WBF' else '' }}">
+                        <td>
+                            {{ m_name }}
+                            {% if m_name == 'Calibrated Per-Class WBF' %}<span class="badge bg-primary ms-1">Đề xuất</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.mAP50 is defined and metrics.mAP50 is not none and metrics.mAP50 is number %}
+                                {{ (metrics.mAP50 * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.mAP50_95 is defined and metrics.mAP50_95 is not none and metrics.mAP50_95 is number %}
+                                {{ (metrics.mAP50_95 * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.f1 is defined and metrics.f1 is not none and metrics.f1 is number %}
+                                {{ (metrics.f1 * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.froc is defined and metrics.froc is mapping and metrics.froc.mean_froc is defined and metrics.froc.mean_froc is not none and metrics.froc.mean_froc is number %}
+                                {{ (metrics.froc.mean_froc * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.image_level is defined and metrics.image_level is mapping and metrics.image_level.auroc is defined and metrics.image_level.auroc is not none and metrics.image_level.auroc is number %}
+                                {{ (metrics.image_level.auroc * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.calibration_oos is defined and metrics.calibration_oos is mapping and metrics.calibration_oos.ece is defined and metrics.calibration_oos.ece is not none and metrics.calibration_oos.ece is number %}
+                                {{ metrics.calibration_oos.ece|round(4) }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if metrics.normal_fpr is defined and metrics.normal_fpr is not none and metrics.normal_fpr is number %}
+                                {{ (metrics.normal_fpr * 100)|round(1) }}%
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- Bảng Temperature Scaling Calibration (Out-of-Sample ECE / Brier / NLL) -->
+        {% if eval_report.calibration is defined and eval_report.calibration is mapping and eval_report.calibration %}
+        <div class="row g-3 mb-3">
+            {% for m_key, cal in eval_report.calibration.items() %}
+            {% if cal is mapping %}
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded-3 border small">
+                    <div class="fw-bold text-dark mb-1">Calibration — {{ m_key }}</div>
+                    <div>Temperature tối ưu: <strong>T = {{ cal.temperature|default('—') }}</strong></div>
+                    {% if cal.test_ece_after is defined %}
+                        <div>Out-of-Sample ECE: <code>{{ cal.test_ece_before|default('—') }}</code> → <strong class="text-success">{{ cal.test_ece_after }}</strong></div>
+                        <div>Brier: <code>{{ cal.test_brier_before|default('—') }}</code> → <strong>{{ cal.test_brier_after|default('—') }}</strong> • NLL: <strong>{{ cal.test_nll_after|default('—') }}</strong></div>
+                    {% else %}
+                        <div>ECE (Sai số hiệu chỉnh): <code>{{ cal.ece_before|default('—') }}</code> → <strong class="text-success">{{ cal.ece_after|default('—') }}</strong></div>
+                        {% if cal.brier_after is defined %}
+                        <div>Brier: <strong>{{ cal.brier_after }}</strong>{% if cal.nll_after is defined %} • NLL: <strong>{{ cal.nll_after }}</strong>{% endif %}</div>
+                        {% elif cal.test_oos_after is defined and cal.test_oos_after is mapping %}
+                        <div>OOS Brier: <strong>{{ cal.test_oos_after.brier|default('—') }}</strong> • OOS NLL: <strong>{{ cal.test_oos_after.nll|default('—') }}</strong></div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Biểu đồ thực nghiệm -->
+        <div class="row g-3">
+            {% if plots_available.ablation %}
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-2 bg-white text-center">
+                    <img src="{{ url_for('static', filename='eval_plots/ablation_chart.png') }}" class="img-fluid rounded" alt="Ablation Chart">
+                </div>
+            </div>
+            {% endif %}
+            {% if plots_available.per_class %}
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-2 bg-white text-center">
+                    <img src="{{ url_for('static', filename='eval_plots/per_class_ap.png') }}" class="img-fluid rounded" alt="Per Class AP">
+                </div>
+            </div>
+            {% endif %}
+            {% if plots_available.confusion %}
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-2 bg-white text-center">
+                    <img src="{{ url_for('static', filename='eval_plots/confusion_matrix.png') }}" class="img-fluid rounded" alt="Confusion Matrix">
+                </div>
+            </div>
+            {% endif %}
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-3 bg-light h-100 small">
+                    <h6 class="fw-bold text-primary mb-2"><i class="fas fa-book-medical me-1"></i>Giải trình khoa học lựa chọn 9/14 lớp VinDr-CXR</h6>
+                    <p class="mb-2">Bộ VinDr-CXR gốc gồm 14 nhãn; dự án tập trung vào <strong>9 bệnh lý có giá trị sàng lọc lâm sàng rõ rệt và đủ mẫu chuẩn hóa</strong>:</p>
+                    <ul class="mb-2">
+                        <li><strong>Nhóm Khẩn cấp (Mức 3):</strong> <em>Pneumothorax, Pleural effusion</em> — cần xử trí sớm tránh suy hô hấp.</li>
+                        <li><strong>Nhóm Chuyên sâu (Mức 2):</strong> <em>Nodule/Mass, Cardiomegaly, ILD, Pulmonary fibrosis</em> — cần CT/siêu âm tim hoặc theo dõi dọc.</li>
+                        <li><strong>Nhóm Lưu ý (Mức 1):</strong> <em>Lung Opacity, Aortic enlargement, Pleural thickening</em>.</li>
+                    </ul>
+                    <p class="mb-0 text-muted">5 nhãn còn lại (<em>Other lesion, Calcification, Atelectasis, Consolidation, Infiltration</em>) có mức độ chồng lấn cao với <em>Lung Opacity</em> hoặc định nghĩa quá rộng (<em>Other lesion</em>), dễ gây nhiễu đa nhãn khi sàng lọc tuyến cơ sở.</p>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info small mb-0">Chưa có báo cáo đánh giá. Hãy chạy <code>python scripts/evaluate.py</code>.</div>
+    {% endif %}
+</div>
+
+<!-- 1B. External Validation (Montgomery / NIH / JSRT) & Giải phẫu PSPNet/CTR -->
+{% if (ext_report is defined and ext_report is mapping and ext_report) or (anatomy_report is defined and anatomy_report is mapping and anatomy_report) %}
+<div class="soft-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+        <h5 class="fw-bold m-0"><i class="fas fa-globe-asia text-success me-2"></i>1B. External Validation (0% trùng VinDr-CXR) &amp; Kiểm chứng Giải phẫu / CTR</h5>
+        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Zero Overlap Cross-Site Validation</span>
+    </div>
+    <div class="row g-3">
+        {% if ext_report is defined and ext_report is mapping and ext_report.datasets is defined and ext_report.datasets is mapping and ext_report.datasets.montgomery is defined and ext_report.datasets.montgomery is mapping %}
+        {% set mc = ext_report.datasets.montgomery %}
+        <div class="col-lg-6">
+            <div class="p-3 bg-light rounded-3 border h-100 small">
+                <h6 class="fw-bold text-dark mb-2"><i class="fas fa-lungs text-primary me-1"></i>Montgomery County CXR ({{ mc.total_images|default('—') }} ảnh PA)</h6>
+                {% if mc.anatomy_pspnet is defined and mc.anatomy_pspnet is mapping %}
+                {% set mc_anat = mc.anatomy_pspnet %}
+                <div class="mb-2">
+                    <div>
+                        <strong>PSPNet Combined Lung Dice:</strong>
+                        {% if mc_anat.combined_lung_dice is defined and mc_anat.combined_lung_dice is mapping and mc_anat.combined_lung_dice.mean is defined and mc_anat.combined_lung_dice.mean is not none and mc_anat.combined_lung_dice.mean is number %}
+                            {{ (mc_anat.combined_lung_dice.mean * 100)|round(2) }}%
+                            {% if mc_anat.combined_lung_dice.ci95_low is defined and mc_anat.combined_lung_dice.ci95_low is not none and mc_anat.combined_lung_dice.ci95_low is number and mc_anat.combined_lung_dice.ci95_high is defined and mc_anat.combined_lung_dice.ci95_high is not none and mc_anat.combined_lung_dice.ci95_high is number %}
+                                (95% CI: {{ (mc_anat.combined_lung_dice.ci95_low * 100)|round(1) }}%–{{ (mc_anat.combined_lung_dice.ci95_high * 100)|round(1) }}%)
+                            {% endif %}
+                        {% else %}—{% endif %}
+                    </div>
+                    <div>
+                        <strong>PSPNet Combined Lung IoU:</strong>
+                        {% if mc_anat.combined_lung_iou is defined and mc_anat.combined_lung_iou is mapping and mc_anat.combined_lung_iou.mean is defined and mc_anat.combined_lung_iou.mean is not none and mc_anat.combined_lung_iou.mean is number %}
+                            {{ (mc_anat.combined_lung_iou.mean * 100)|round(2) }}%
+                        {% else %}—{% endif %}
+                        • <strong>CTR Valid Rate:</strong>
+                        {% if mc_anat.ctr_valid_rate is defined and mc_anat.ctr_valid_rate is not none and mc_anat.ctr_valid_rate is number %}
+                            {{ (mc_anat.ctr_valid_rate * 100)|round(1) }}%
+                        {% else %}—{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if mc.screening_image_level is defined and mc.screening_image_level is mapping %}
+                {% set mc_scr = mc.screening_image_level %}
+                <div class="border-top pt-2">
+                    {% if mc_scr.ensemble_unthresholded is defined and mc_scr.ensemble_unthresholded is mapping %}
+                    {% set mc_ens = mc_scr.ensemble_unthresholded %}
+                    <div>
+                        <strong>External Screening AUROC:</strong>
+                        {% if mc_ens.auroc is defined and mc_ens.auroc is not none and mc_ens.auroc is number %}
+                            {{ (mc_ens.auroc * 100)|round(2) }}%
+                        {% else %}—{% endif %}
+                        (AUPRC:
+                        {% if mc_ens.auprc is defined and mc_ens.auprc is not none and mc_ens.auprc is number %}
+                            {{ (mc_ens.auprc * 100)|round(2) }}%
+                        {% else %}—{% endif %})
+                    </div>
+                    {% endif %}
+                    {% if mc_scr.operating_point is defined and mc_scr.operating_point is mapping %}
+                    {% set mc_op = mc_scr.operating_point %}
+                    <div>
+                        <strong>Operating Point:</strong>
+                        Sens {% if mc_op.sensitivity is defined and mc_op.sensitivity is not none and mc_op.sensitivity is number %}{{ (mc_op.sensitivity * 100)|round(1) }}%{% else %}—{% endif %}
+                        • Spec {% if mc_op.specificity is defined and mc_op.specificity is not none and mc_op.specificity is number %}{{ (mc_op.specificity * 100)|round(1) }}%{% else %}—{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if anatomy_report is defined and anatomy_report is mapping and anatomy_report %}
+        <div class="col-lg-6">
+            <div class="p-3 bg-light rounded-3 border h-100 small">
+                <h6 class="fw-bold text-dark mb-2"><i class="fas fa-heartbeat text-danger me-1"></i>Định lượng Phân vùng Giải phẫu PSPNet &amp; CTR</h6>
+                {% if anatomy_report.montgomery_external_lung_segmentation is defined and anatomy_report.montgomery_external_lung_segmentation is mapping %}
+                {% set mont_seg = anatomy_report.montgomery_external_lung_segmentation %}
+                    {% if mont_seg.letterbox_aspect_preserving is defined and mont_seg.letterbox_aspect_preserving is mapping %}
+                    {% set lb = mont_seg.letterbox_aspect_preserving %}
+                        <div>
+                            <strong>Montgomery Combined Lung Dice:</strong>
+                            {% if lb.combined_lung_dice is defined and lb.combined_lung_dice is mapping and lb.combined_lung_dice.mean is defined and lb.combined_lung_dice.mean is not none and lb.combined_lung_dice.mean is number %}
+                                {{ (lb.combined_lung_dice.mean * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </div>
+                        <div>
+                            <strong>Montgomery Combined Lung IoU:</strong>
+                            {% if lb.combined_lung_iou is defined and lb.combined_lung_iou is mapping and lb.combined_lung_iou.mean is defined and lb.combined_lung_iou.mean is not none and lb.combined_lung_iou.mean is number %}
+                                {{ (lb.combined_lung_iou.mean * 100)|round(2) }}%
+                            {% else %}—{% endif %}
+                        </div>
+                    {% endif %}
+                    {% if mont_seg.ctr_summary is defined and mont_seg.ctr_summary is mapping %}
+                        <div>
+                            <strong>Montgomery CTR Valid Rate:</strong>
+                            {% if mont_seg.ctr_summary.valid_rate is defined and mont_seg.ctr_summary.valid_rate is not none and mont_seg.ctr_summary.valid_rate is number %}
+                                {{ (mont_seg.ctr_summary.valid_rate * 100)|round(1) }}%
+                            {% else %}—{% endif %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+                {% if anatomy_report.vindr_ctr_cardiomegaly_consistency is defined and anatomy_report.vindr_ctr_cardiomegaly_consistency is mapping %}
+                {% set v_ctr = anatomy_report.vindr_ctr_cardiomegaly_consistency %}
+                <div class="border-top pt-2 mt-2">
+                    <div>
+                        <strong>VinDr CTR Valid Rate:</strong>
+                        {% if v_ctr.ctr_valid_rate is defined and v_ctr.ctr_valid_rate is not none and v_ctr.ctr_valid_rate is number %}
+                            {{ (v_ctr.ctr_valid_rate * 100)|round(1) }}%
+                        {% else %}—{% endif %}
+                    </div>
+                    {% if v_ctr.ctr_auroc_for_cardiomegaly is defined and v_ctr.ctr_auroc_for_cardiomegaly is mapping %}
+                    <div>
+                        <strong>CTR AUROC (Cardiomegaly):</strong>
+                        {% if v_ctr.ctr_auroc_for_cardiomegaly.auroc is defined and v_ctr.ctr_auroc_for_cardiomegaly.auroc is not none and v_ctr.ctr_auroc_for_cardiomegaly.auroc is number %}
+                            {{ (v_ctr.ctr_auroc_for_cardiomegaly.auroc * 100)|round(2) }}%
+                        {% else %}—{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if v_ctr.consistency_at_pa_threshold is defined and v_ctr.consistency_at_pa_threshold is mapping %}
+                    {% set pa_con = v_ctr.consistency_at_pa_threshold %}
+                    <div>
+                        <strong>CTR &gt; 0.50 Consistency:</strong>
+                        Acc {% if pa_con.accuracy is defined and pa_con.accuracy is not none and pa_con.accuracy is number %}{{ (pa_con.accuracy * 100)|round(1) }}%{% else %}—{% endif %}
+                        • Sens {% if pa_con.sensitivity is defined and pa_con.sensitivity is not none and pa_con.sensitivity is number %}{{ (pa_con.sensitivity * 100)|round(1) }}%{% else %}—{% endif %}
+                        • Spec {% if pa_con.specificity is defined and pa_con.specificity is not none and pa_con.specificity is number %}{{ (pa_con.specificity * 100)|round(1) }}%{% else %}—{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <div class="text-muted mt-1">Sử dụng letterbox giữ đúng tỉ lệ ảnh gốc (chống méo CTR trên phim không vuông).</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 2. Kiểm chứng định lượng XAI & Benchmark RTX A1000 4GB -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="soft-card h-100">
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-fire text-danger me-2"></i>2. Kiểm chứng định lượng XAI (Faithfulness &amp; Localization)</h5>
+            {% if xai_report is defined and xai_report is mapping and xai_report %}
+                {% set raw_sal = xai_report.raw_model_saliency if (xai_report.raw_model_saliency is defined and xai_report.raw_model_saliency is mapping) else none %}
+                {% set overall_gt = raw_sal.overall_union_gt if (raw_sal is mapping and raw_sal.overall_union_gt is defined and raw_sal.overall_union_gt is mapping) else none %}
+                {% set faith_map = raw_sal.faithfulness_insertion_deletion if (raw_sal is mapping and raw_sal.faithfulness_insertion_deletion is defined and raw_sal.faithfulness_insertion_deletion is mapping) else none %}
+                {% set faith_yolo = faith_map.yolov8m if (faith_map is mapping and faith_map.yolov8m is defined and faith_map.yolov8m is mapping) else none %}
+                {% set faith_rtdetr = faith_map.rtdetr_l if (faith_map is mapping and faith_map.rtdetr_l is defined and faith_map.rtdetr_l is mapping) else none %}
+                {% set show_faithfulness = (faith_yolo is mapping) or (faith_rtdetr is mapping) %}
+
+                {% set eigencam_row = xai_report.raw_multiscale_eigencam if (xai_report.raw_multiscale_eigencam is defined and xai_report.raw_multiscale_eigencam is mapping) else (overall_gt.raw_multiscale_eigencam if (overall_gt is mapping and overall_gt.raw_multiscale_eigencam is defined and overall_gt.raw_multiscale_eigencam is mapping) else none) %}
+                {% set gradcam_row = xai_report.detection_gradcam if (xai_report.detection_gradcam is defined and xai_report.detection_gradcam is mapping) else (overall_gt.detection_gradcam if (overall_gt is mapping and overall_gt.detection_gradcam is defined and overall_gt.detection_gradcam is mapping) else none) %}
+                {% set hirescam_row = xai_report.detection_hirescam if (xai_report.detection_hirescam is defined and xai_report.detection_hirescam is mapping) else (overall_gt.detection_hirescam if (overall_gt is mapping and overall_gt.detection_hirescam is defined and overall_gt.detection_hirescam is mapping) else none) %}
+                {% set rtdetr_row = xai_report.rtdetr_l_hirescam if (xai_report.rtdetr_l_hirescam is defined and xai_report.rtdetr_l_hirescam is mapping) else (overall_gt.rtdetr_l_hirescam if (overall_gt is mapping and overall_gt.rtdetr_l_hirescam is defined and overall_gt.rtdetr_l_hirescam is mapping) else none) %}
+                {% set hybrid_row = xai_report.hybrid_display.dual_architecture_hybrid_display if (xai_report.hybrid_display is defined and xai_report.hybrid_display is mapping and xai_report.hybrid_display.dual_architecture_hybrid_display is defined and xai_report.hybrid_display.dual_architecture_hybrid_display is mapping) else (xai_report.dual_architecture_hybrid_xai if (xai_report.dual_architecture_hybrid_xai is defined and xai_report.dual_architecture_hybrid_xai is mapping) else none) %}
+
+                <p class="small text-muted">Đánh giá trên <strong>{{ xai_report.tested_abnormal_images|default('—') }}</strong> phim có tổn thương thật (khớp đúng lớp GT VinDr-CXR):</p>
+                <table class="table table-sm small align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Phương pháp XAI</th>
+                            <th class="text-end">PG</th>
+                            <th class="text-end">EBPG</th>
+                            <th class="text-end">IoU</th>
+                            {% if show_faithfulness %}
+                            <th class="text-end">Ins/Del</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if eigencam_row is mapping %}
+                        {% set f_eig = faith_yolo.raw_multiscale_eigencam if (faith_yolo is mapping and faith_yolo.raw_multiscale_eigencam is defined and faith_yolo.raw_multiscale_eigencam is mapping) else none %}
+                        <tr>
+                            <td>Raw Multi-Scale EigenCAM</td>
+                            <td class="text-end">{% if eigencam_row.pointing_game_accuracy is defined and eigencam_row.pointing_game_accuracy is not none and eigencam_row.pointing_game_accuracy is number %}{{ (eigencam_row.pointing_game_accuracy * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if eigencam_row.ebpg_energy_in_gt is defined and eigencam_row.ebpg_energy_in_gt is not none and eigencam_row.ebpg_energy_in_gt is number %}{{ (eigencam_row.ebpg_energy_in_gt * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if eigencam_row.heatmap_box_iou is defined and eigencam_row.heatmap_box_iou is not none and eigencam_row.heatmap_box_iou is number %}{{ (eigencam_row.heatmap_box_iou * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            {% if show_faithfulness %}
+                            <td class="text-end">
+                                {% if f_eig is mapping %}
+                                    {{ f_eig.insertion_auc|round(4) if (f_eig.insertion_auc is defined and f_eig.insertion_auc is not none and f_eig.insertion_auc is number) else '—' }}/{{ f_eig.deletion_auc|round(4) if (f_eig.deletion_auc is defined and f_eig.deletion_auc is not none and f_eig.deletion_auc is number) else '—' }}
+                                {% else %}—{% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% if gradcam_row is mapping %}
+                        {% set f_gc = faith_yolo.detection_gradcam if (faith_yolo is mapping and faith_yolo.detection_gradcam is defined and faith_yolo.detection_gradcam is mapping) else none %}
+                        <tr class="table-warning">
+                            <td><strong>Detection Grad-CAM</strong> (Raw, 0 box prior)</td>
+                            <td class="text-end fw-bold">{% if gradcam_row.pointing_game_accuracy is defined and gradcam_row.pointing_game_accuracy is not none and gradcam_row.pointing_game_accuracy is number %}{{ (gradcam_row.pointing_game_accuracy * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if gradcam_row.ebpg_energy_in_gt is defined and gradcam_row.ebpg_energy_in_gt is not none and gradcam_row.ebpg_energy_in_gt is number %}{{ (gradcam_row.ebpg_energy_in_gt * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if gradcam_row.heatmap_box_iou is defined and gradcam_row.heatmap_box_iou is not none and gradcam_row.heatmap_box_iou is number %}{{ (gradcam_row.heatmap_box_iou * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            {% if show_faithfulness %}
+                            <td class="text-end">
+                                {% if f_gc is mapping %}
+                                    {{ f_gc.insertion_auc|round(4) if (f_gc.insertion_auc is defined and f_gc.insertion_auc is not none and f_gc.insertion_auc is number) else '—' }}/{{ f_gc.deletion_auc|round(4) if (f_gc.deletion_auc is defined and f_gc.deletion_auc is not none and f_gc.deletion_auc is number) else '—' }}
+                                {% else %}—{% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% if hirescam_row is mapping %}
+                        {% set f_hc = faith_yolo.detection_hirescam if (faith_yolo is mapping and faith_yolo.detection_hirescam is defined and faith_yolo.detection_hirescam is mapping) else none %}
+                        <tr class="table-info">
+                            <td><strong>Detection HiResCAM</strong> (Raw, 0 box prior)</td>
+                            <td class="text-end fw-bold">{% if hirescam_row.pointing_game_accuracy is defined and hirescam_row.pointing_game_accuracy is not none and hirescam_row.pointing_game_accuracy is number %}{{ (hirescam_row.pointing_game_accuracy * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if hirescam_row.ebpg_energy_in_gt is defined and hirescam_row.ebpg_energy_in_gt is not none and hirescam_row.ebpg_energy_in_gt is number %}{{ (hirescam_row.ebpg_energy_in_gt * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if hirescam_row.heatmap_box_iou is defined and hirescam_row.heatmap_box_iou is not none and hirescam_row.heatmap_box_iou is number %}{{ (hirescam_row.heatmap_box_iou * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            {% if show_faithfulness %}
+                            <td class="text-end">
+                                {% if f_hc is mapping %}
+                                    {{ f_hc.insertion_auc|round(4) if (f_hc.insertion_auc is defined and f_hc.insertion_auc is not none and f_hc.insertion_auc is number) else '—' }}/{{ f_hc.deletion_auc|round(4) if (f_hc.deletion_auc is defined and f_hc.deletion_auc is not none and f_hc.deletion_auc is number) else '—' }}
+                                {% else %}—{% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% if rtdetr_row is mapping %}
+                        {% set f_rt = faith_rtdetr.rtdetr_l_hirescam if (faith_rtdetr is mapping and faith_rtdetr.rtdetr_l_hirescam is defined and faith_rtdetr.rtdetr_l_hirescam is mapping) else none %}
+                        <tr class="table-info">
+                            <td><strong>RT-DETR-L HiResCAM</strong> (Raw, 0 box prior)</td>
+                            <td class="text-end fw-bold">{% if rtdetr_row.pointing_game_accuracy is defined and rtdetr_row.pointing_game_accuracy is not none and rtdetr_row.pointing_game_accuracy is number %}{{ (rtdetr_row.pointing_game_accuracy * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if rtdetr_row.ebpg_energy_in_gt is defined and rtdetr_row.ebpg_energy_in_gt is not none and rtdetr_row.ebpg_energy_in_gt is number %}{{ (rtdetr_row.ebpg_energy_in_gt * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end fw-bold">{% if rtdetr_row.heatmap_box_iou is defined and rtdetr_row.heatmap_box_iou is not none and rtdetr_row.heatmap_box_iou is number %}{{ (rtdetr_row.heatmap_box_iou * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            {% if show_faithfulness %}
+                            <td class="text-end">
+                                {% if f_rt is mapping %}
+                                    {{ f_rt.insertion_auc|round(4) if (f_rt.insertion_auc is defined and f_rt.insertion_auc is not none and f_rt.insertion_auc is number) else '—' }}/{{ f_rt.deletion_auc|round(4) if (f_rt.deletion_auc is defined and f_rt.deletion_auc is not none and f_rt.deletion_auc is number) else '—' }}
+                                {% else %}—{% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% if hybrid_row is mapping %}
+                        <tr class="table-light">
+                            <td>Hybrid Display (có Spatial Prior — chỉ tham khảo UI)</td>
+                            <td class="text-end">{% if hybrid_row.pointing_game_accuracy is defined and hybrid_row.pointing_game_accuracy is not none and hybrid_row.pointing_game_accuracy is number %}{{ (hybrid_row.pointing_game_accuracy * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if hybrid_row.ebpg_energy_in_gt is defined and hybrid_row.ebpg_energy_in_gt is not none and hybrid_row.ebpg_energy_in_gt is number %}{{ (hybrid_row.ebpg_energy_in_gt * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if hybrid_row.heatmap_box_iou is defined and hybrid_row.heatmap_box_iou is not none and hybrid_row.heatmap_box_iou is number %}{{ (hybrid_row.heatmap_box_iou * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                            {% if show_faithfulness %}<td class="text-end">—</td>{% endif %}
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                {% if raw_sal is mapping and raw_sal.weight_randomization_sanity_check is defined and raw_sal.weight_randomization_sanity_check is mapping %}
+                {% set sc_map = raw_sal.weight_randomization_sanity_check %}
+                <div class="alert alert-light border py-1 px-2 small mt-2 mb-0">
+                    <div><strong>Sanity Check (Weight Randomization):</strong></div>
+                    {% for arch_key, arch_label in [('yolov8m', 'YOLOv8m'), ('rtdetr_l', 'RT-DETR-L')] %}
+                        {% if sc_map[arch_key] is defined and sc_map[arch_key] is mapping %}
+                        {% set sc = sc_map[arch_key] %}
+                        <div>
+                            <strong>{{ arch_label }}:</strong>
+                            <span class="fw-bold text-{{ 'success' if sc.sanity_passed|default(false) else 'danger' }}">{{ 'ĐẠT' if sc.sanity_passed|default(false) else 'Không đạt' }}</span>
+                            (PG giảm {% if sc.pointing_game_drop is defined and sc.pointing_game_drop is not none and sc.pointing_game_drop is number %}{{ (sc.pointing_game_drop * 100)|round(1) }}%{% else %}—{% endif %}
+                            • EBPG giảm {% if sc.ebpg_drop is defined and sc.ebpg_drop is not none and sc.ebpg_drop is number %}{{ (sc.ebpg_drop * 100)|round(1) }}%{% else %}—{% endif %}
+                            • Ins AUC giảm {% if sc.insertion_auc_drop is defined and sc.insertion_auc_drop is not none and sc.insertion_auc_drop is number %}{{ sc.insertion_auc_drop|round(4) }}{% else %}—{% endif %})
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="small text-muted mt-2">Đánh giá tách bạch <em>raw saliency</em> (không dùng box prior) với lớp hiển thị Hybrid XAI.</div>
+            {% else %}
+                <div class="alert alert-info small mb-0">Chưa có dữ liệu XAI. Chạy <code>python scripts/evaluate_xai.py</code>.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="soft-card h-100">
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-tachometer-alt text-success me-2"></i>3. Benchmark Phần cứng Thực tế ({{ hw_bench.gpu_name if (hw_bench is defined and hw_bench is mapping and hw_bench.gpu_name is defined and hw_bench.gpu_name) else hw_live.device|default('CPU') }})</h5>
+            {% if hw_bench is defined and hw_bench is mapping and hw_bench %}
+                <p class="small text-muted mb-2">
+                    Ngân sách VRAM: <strong>{% if hw_bench.vram_total_mb is defined and hw_bench.vram_total_mb is not none and hw_bench.vram_total_mb is number %}{{ hw_bench.vram_total_mb|round(0)|int }}{% else %}—{% endif %} MB</strong>
+                    • Độ phân giải chuẩn: <strong>{% if hw_bench.imgsz is defined and hw_bench.imgsz is not none %}{{ hw_bench.imgsz }}×{{ hw_bench.imgsz }}{% else %}—{% endif %}</strong> (đo cả Allocated, Reserved &amp; pynvml thực tế).
+                </p>
+                {% if hw_bench.benchmarks is defined and hw_bench.benchmarks is mapping and hw_bench.benchmarks %}
+                <div class="table-responsive">
+                    <table class="table table-sm small align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cấu hình chạy</th>
+                                <th class="text-end">Độ trễ (ms)</th>
+                                <th class="text-end">Alloc VRAM</th>
+                                <th class="text-end">Reserved / NVML</th>
+                                <th class="text-center">Ngân sách 4GB</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for k, b in hw_bench.benchmarks.items() %}
+                            {% if b is mapping %}
+                            {% set alloc_vram = b.peak_vram_allocated_mb if (b.peak_vram_allocated_mb is defined and b.peak_vram_allocated_mb is not none) else (b.peak_vram_mb if (b.peak_vram_mb is defined and b.peak_vram_mb is not none) else none) %}
+                            {% set res_vram = b.peak_vram_reserved_mb if (b.peak_vram_reserved_mb is defined and b.peak_vram_reserved_mb is not none) else (b.peak_reserved_vram_mb if (b.peak_reserved_vram_mb is defined and b.peak_reserved_vram_mb is not none) else none) %}
+                            {% set nvml_vram = b.peak_nvml_used_mb if (b.peak_nvml_used_mb is defined and b.peak_nvml_used_mb is not none) else (b.nvml_used_mb if (b.nvml_used_mb is defined and b.nvml_used_mb is not none) else none) %}
+                            {% set within_budget = b.within_4gb_budget|default(false) %}
+                            <tr class="{{ 'table-success fw-bold' if k == 'gpu_deep_fp16' else '' }}">
+                                <td>{{ b.label|default(k) }}</td>
+                                <td class="text-end">{{ (b.mean_latency_ms ~ ' ms') if (b.mean_latency_ms is defined and b.mean_latency_ms is not none) else '—' }}</td>
+                                <td class="text-end">{{ (alloc_vram ~ ' MB') if alloc_vram is not none else '—' }}</td>
+                                <td class="text-end">
+                                    {% if res_vram is not none or nvml_vram is not none %}
+                                        {{ res_vram if res_vram is not none else '—' }} / {{ nvml_vram if nvml_vram is not none else '—' }} MB
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-{{ 'success' if within_budget else 'danger' }}">{{ 'An toàn' if within_budget else 'Vượt' }}</span>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info small mb-0">Chưa có benchmark. Chạy <code>python scripts/benchmark_hardware.py</code>.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 3. Human-in-the-Loop & Hàng đợi Active Learning -->
+<div class="soft-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+        <h5 class="fw-bold m-0"><i class="fas fa-user-check text-info me-2"></i>4. Phản hồi Bác sĩ (Human-in-the-Loop) &amp; Hàng đợi Active Learning</h5>
+        <div class="d-flex gap-2 small">
+            <span class="badge bg-secondary">Tổng phản hồi: {{ fb_counts.total }}</span>
+            <span class="badge bg-success">Đúng: {{ fb_counts.correct }}</span>
+            <span class="badge bg-danger">Báo giả: {{ fb_counts.false_positive }}</span>
+            <span class="badge bg-warning text-dark">BS bổ sung: {{ fb_counts.missed_lesion }}</span>
+            {% if fb_counts.real_world_precision is not none %}
+                <span class="badge bg-primary">Độ chính xác thực tế: {{ fb_counts.real_world_precision }}%</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if active_queue %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Bệnh nhân</th>
+                        <th>Phim</th>
+                        <th>Kết luận AI</th>
+                        <th>Độ bất định</th>
+                        <th>Phản hồi BS</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in active_queue %}
+                    <tr>
+                        <td class="fw-bold">{{ item.patient.name }}</td>
+                        <td>{{ item.result.image_name }}</td>
+                        <td>{{ item.result.ai_result }}</td>
+                        <td><span class="badge bg-{{ 'danger' if item.result.uncertainty_level == 'High' else 'warning text-dark' }}">{{ item.result.uncertainty_level }} ({{ (item.result.uncertainty_score * 100)|round(0)|int }}%)</span></td>
+                        <td><span class="badge bg-info text-dark">{{ item.feedback_count }} phản hồi</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('patient_detail', patient_id=item.patient.id) }}" class="btn btn-xs btn-outline-primary py-0 px-2">Xem &amp; Hiệu đính</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="small text-muted mb-0">Các ca có độ bất định cao (Transformer &amp; CNN bất đồng) hoặc đã được bác sĩ đánh dấu phản hồi trong Medical Viewer sẽ tự động xếp vào hàng đợi Active Learning tại đây.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}AI Medical — Hệ thống Hỗ trợ Chẩn đoán X-Quang Ngực{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    {% block extra_css %}{% endblock %}
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --sidebar-width: 270px;
+            --card-radius: 18px;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+            color: white;
+            padding: 24px 20px;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            margin-bottom: 36px;
+            padding-left: 8px;
+        }
+        .brand-sub {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .nav-link {
+            color: #9ca3af;
+            padding: 13px 16px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: 0.25s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(59, 130, 246, 0.18);
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+        .nav-link i { margin-right: 13px; font-size: 1.1rem; width: 22px; text-align: center; }
+        .user-profile {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            margin-top: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 32px 36px;
+            min-height: 100vh;
+        }
+        .soft-card {
+            background: var(--bg-card);
+            border-radius: var(--card-radius);
+            padding: 26px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+        .disclaimer-banner {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+        @media (max-width: 991px) {
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+    {% block page_css %}{% endblock %}
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="brand-logo">
+            <i class="fas fa-lungs me-3 fs-3"></i>
+            <div>
+                <div>AI Medical</div>
+                <div class="brand-sub">Hybrid CXR • XAI v2.0</div>
+            </div>
+        </div>
+        <div class="nav flex-column flex-grow-1">
+            <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-stethoscope"></i> Chẩn đoán & Demo
+            </a>
+            <a href="{{ url_for('patients_list') }}" class="nav-link {% if request.endpoint in ('patients_list', 'patient_detail') %}active{% endif %}">
+                <i class="fas fa-procedures"></i> Bệnh nhân & Triage
+            </a>
+            <a href="{{ url_for('analytics') }}" class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i> Hiệu năng AI & KHKT
+            </a>
+            <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                <i class="fas fa-sliders-h"></i> Cấu hình hệ thống
+            </a>
+        </div>
+        <div class="user-profile mt-4">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 40px; height: 40px;">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="ms-3 overflow-hidden">
+                <div class="fw-bold text-white text-truncate small">BS. {{ name }}</div>
+                <form method="POST" action="{{ url_for('logout') }}" class="d-inline m-0 p-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-link p-0 text-danger small text-decoration-none fw-bold" style="font-size: 0.78rem;">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category in ('error', 'danger') else ('warning' if category == 'warning' else 'success') }} alert-dismissible fade show rounded-4 shadow-sm mb-3 fw-bold small" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        window.getCsrfToken = function () {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            return meta ? meta.getAttribute('content') : '';
+        };
+        if (window.jQuery) {
+            window.jQuery.ajaxSetup({
+                beforeSend: function (xhr, settings) {
+                    if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type)) {
+                        xhr.setRequestHeader('X-CSRFToken', window.getCsrfToken());
+                    }
+                }
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

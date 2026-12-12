@@ -1,0 +1,127 @@
+[
+  {
+    "id": "case_01_pneumothorax",
+    "title": "Ca khẩn cấp — Tràn khí màng phổi",
+    "image_file": "case_01_pneumothorax.png",
+    "source_vindr_id": "d14f7d9469a5cdf6a60feea8f190f38d",
+    "ground_truth_classes": [
+      "Lung Opacity",
+      "Pleural effusion",
+      "Pneumothorax"
+    ],
+    "patient": {
+      "name": "Nguyễn Văn Hùng",
+      "dob": "15/04/1988",
+      "gender": "Nam",
+      "address": "Phường Ba Đình, Thành phố Hà Nội",
+      "symptom_chips": [
+        "sudden_chest_pain",
+        "dyspnea"
+      ],
+      "symptoms": "Đau nhói ngực phải đột ngột kèm khó thở tăng dần 2 giờ nay."
+    }
+  },
+  {
+    "id": "case_02_cardiomegaly",
+    "title": "Ca tim mạch (DICOM) — Bóng tim to & Đo CTR",
+    "image_file": "sample_cardiomegaly_PA.dcm",
+    "source_vindr_id": "6d3cd7503968e1d95d46dccb35e6b617",
+    "ground_truth_classes": [
+      "Cardiomegaly"
+    ],
+    "patient": {
+      "name": "Trần Thị Mai",
+      "dob": "22/09/1956",
+      "gender": "Nữ",
+      "address": "Phường Hoàn Kiếm, Thành phố Hà Nội",
+      "symptom_chips": [
+        "dyspnea",
+        "hypertension"
+      ],
+      "symptoms": "Tiền sử tăng huyết áp 10 năm, khó thở khi gắng sức, phù nhẹ 2 chi dưới."
+    }
+  },
+  {
+    "id": "case_03_nodule",
+    "title": "Ca tầm soát ung thư — Nốt / Khối u phổi",
+    "image_file": "case_03_nodule.png",
+    "source_vindr_id": "f16ce642cd627ff7e0382e746da96e7f",
+    "ground_truth_classes": [
+      "Nodule/Mass"
+    ],
+    "patient": {
+      "name": "Lê Minh Đức",
+      "dob": "03/11/1962",
+      "gender": "Nam",
+      "address": "Phường Bạch Mai, Thành phố Hà Nội",
+      "symptom_chips": [
+        "chronic_cough",
+        "weight_loss",
+        "smoking"
+      ],
+      "symptoms": "Ho khan kéo dài 1 tháng, sụt 4kg, hút thuốc lá 25 năm."
+    }
+  },
+  {
+    "id": "case_04_effusion",
+    "title": "Ca tràn dịch — Tràn dịch màng phổi",
+    "image_file": "case_04_effusion.png",
+    "source_vindr_id": "ca1f29978ccbee874f58148f4148e278",
+    "ground_truth_classes": [
+      "Pleural effusion"
+    ],
+    "patient": {
+      "name": "Phạm Thị Lan",
+      "dob": "10/06/1971",
+      "gender": "Nữ",
+      "address": "Phường Đống Đa, Thành phố Hà Nội",
+      "symptom_chips": [
+        "dyspnea",
+        "fever"
+      ],
+      "symptoms": "Sốt nhẹ về chiều, nặng tức ngực và khó thở khi nằm."
+    }
+  },
+  {
+    "id": "case_05_multilesion",
+    "title": "Ca phức tạp — Đa tổn thương phối hợp",
+    "image_file": "case_05_multilesion.png",
+    "source_vindr_id": "ec513a0af055499f1b188cc6a9175ee1",
+    "ground_truth_classes": [
+      "Aortic enlargement",
+      "Cardiomegaly",
+      "Pleural thickening",
+      "Pneumothorax",
+      "Pulmonary fibrosis"
+    ],
+    "patient": {
+      "name": "Hoàng Văn Sơn",
+      "dob": "18/02/1954",
+      "gender": "Nam",
+      "address": "Phường Vĩnh Tuy, Thành phố Hà Nội",
+      "symptom_chips": [
+        "chronic_cough",
+        "dyspnea",
+        "hypertension"
+      ],
+      "symptoms": "Bệnh phổi mạn tính, khó thở kéo dài, tái khám định kỳ."
+    }
+  },
+  {
+    "id": "case_06_normal",
+    "title": "Ca bình thường — Sàng lọc âm tính (No Finding)",
+    "image_file": "case_06_normal.png",
+    "source_vindr_id": "a4660b5305687e5e8ddd1d4f38a1aca9",
+    "ground_truth_classes": [
+      "No finding"
+    ],
+    "patient": {
+      "name": "Đỗ Thị Ngọc Anh",
+      "dob": "28/07/1995",
+      "gender": "Nữ",
+      "address": "Phường Cửa Nam, Thành phố Hà Nội",
+      "symptom_chips": [],
+      "symptoms": "Khám sức khỏe định kỳ hàng năm, không có triệu chứng hô hấp."
+    }
+  }
+]

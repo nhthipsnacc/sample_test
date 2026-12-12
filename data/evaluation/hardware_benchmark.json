@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-12-12 13:33:37",
+  "gpu_name": "NVIDIA RTX A1000 Laptop GPU",
+  "vram_total_mb": 4095.6,
+  "baseline_nvml_used_mb": 1126.3,
+  "imgsz": 1024,
+  "num_diverse_samples": 12,
+  "sample_categories": {
+    "abnormal_png": 5,
+    "dicom": 1,
+    "multi_lesion": 3,
+    "normal": 3
+  },
+  "benchmarks": {
+    "cpu_deep_fp32": {
+      "label": "CPU (FP32) — Ensemble 3 mô hình",
+      "n_images": 3,
+      "mean_latency_ms": 2931.1,
+      "std_latency_ms": 218.3,
+      "p95_latency_ms": 3145.6,
+      "fps": 0.34,
+      "peak_vram_mb": 0.0,
+      "peak_vram_allocated_mb": 0.0,
+      "peak_vram_reserved_mb": 0.0,
+      "peak_nvml_used_mb": 0.0,
+      "within_4gb_budget": true
+    },
+    "gpu_deep_fp32": {
+      "label": "NVIDIA RTX A1000 Laptop GPU (FP32 Swap) — Ensemble 3 mô hình",
+      "n_images": 12,
+      "mean_latency_ms": 1393.3,
+      "std_latency_ms": 7.1,
+      "p95_latency_ms": 1404.6,
+      "fps": 0.72,
+      "peak_vram_mb": 541.9,
+      "peak_vram_allocated_mb": 541.9,
+      "peak_vram_reserved_mb": 702.0,
+      "peak_nvml_used_mb": 1568.1,
+      "within_4gb_budget": true
+    },
+    "gpu_deep_fp16": {
+      "label": "NVIDIA RTX A1000 Laptop GPU (FP16 Swap) — Ensemble 3 mô hình",
+      "n_images": 12,
+      "mean_latency_ms": 747.9,
+      "std_latency_ms": 6.8,
+      "p95_latency_ms": 755.1,
+      "fps": 1.34,
+      "peak_vram_mb": 300.8,
+      "peak_vram_allocated_mb": 300.8,
+      "peak_vram_reserved_mb": 388.0,
+      "peak_nvml_used_mb": 1478.1,
+      "within_4gb_budget": true
+    },
+    "gpu_deep_fp16_no_swap": {
+      "label": "NVIDIA RTX A1000 Laptop GPU (FP16 No-Swap Control, Inference-Only) — 3 mô hình",
+      "n_images": 12,
+      "mean_latency_ms": 623.0,
+      "std_latency_ms": 1.9,
+      "p95_latency_ms": 625.7,
+      "fps": 1.61,
+      "peak_vram_mb": 300.8,
+      "peak_vram_allocated_mb": 300.8,
+      "peak_vram_reserved_mb": 430.0,
+      "peak_nvml_used_mb": 1656.3,
+      "within_4gb_budget": true
+    },
+    "gpu_fast_fp16": {
+      "label": "NVIDIA RTX A1000 Laptop GPU (FP16) — Chế độ Nhanh (YOLOv8m)",
+      "n_images": 12,
+      "mean_latency_ms": 283.2,
+      "std_latency_ms": 2.8,
+      "p95_latency_ms": 286.6,
+      "fps": 3.53,
+      "peak_vram_mb": 260.8,
+      "peak_vram_allocated_mb": 260.8,
+      "peak_vram_reserved_mb": 318.0,
+      "peak_nvml_used_mb": 1478.1,
+      "within_4gb_budget": true
+    },
+    "gpu_xai_ondemand": {
+      "label": "On-Demand Dual-Architecture EigenCAM (3 mô hình)",
+      "n_images": 12,
+      "mean_latency_ms": 1804.6,
+      "std_latency_ms": 173.3,
+      "p95_latency_ms": 2047.1,
+      "fps": 0.55,
+      "peak_vram_mb": 365.5,
+      "peak_vram_allocated_mb": 365.5,
+      "peak_vram_reserved_mb": 478.0,
+      "peak_nvml_used_mb": 1478.1,
+      "within_4gb_budget": true
+    },
+    "gpu_gradcam_ondemand": {
+      "label": "On-Demand Detection HiResCAM (Production: include_per_class=True, Per-Instance, 3 mô hình)",
+      "n_images": 12,
+      "mean_latency_ms": 4275.0,
+      "std_latency_ms": 3150.9,
+      "p95_latency_ms": 9488.4,
+      "fps": 0.23,
+      "peak_vram_mb": 1842.4,
+      "peak_vram_allocated_mb": 1842.4,
+      "peak_vram_reserved_mb": 1992.0,
+      "peak_nvml_used_mb": 1522.1,
+      "within_4gb_budget": true,
+      "include_per_class": true,
+      "models_included": [
+        "rtdetr_l",
+        "yolov8m",
+        "yolo11m"
+      ]
+    },
+    "gpu_anatomy_ctr": {
+      "label": "Lung & Heart Segmentation (PSPNet 512 Aspect-Preserving Letterbox) + CTR",
+      "n_images": 12,
+      "mean_latency_ms": 1219.9,
+      "std_latency_ms": 16.7,
+      "p95_latency_ms": 1234.9,
+      "fps": 0.82,
+      "peak_vram_mb": 704.3,
+      "peak_vram_allocated_mb": 704.3,
+      "peak_vram_reserved_mb": 894.0,
+      "peak_nvml_used_mb": 1538.1,
+      "within_4gb_budget": true,
+      "sample_ctr_mean": 0.486
+    },
+    "gpu_e2e_pipeline": {
+      "label": "End-to-End Pipeline (Preprocess + 3-Model FP16 Swap + WBF + PSPNet CTR + Render)",
+      "n_images": 12,
+      "mean_latency_ms": 2059.1,
+      "std_latency_ms": 37.6,
+      "p95_latency_ms": 2112.3,
+      "fps": 0.49,
+      "peak_vram_mb": 704.3,
+      "peak_vram_allocated_mb": 704.3,
+      "peak_vram_reserved_mb": 894.0,
+      "peak_nvml_used_mb": 1538.1,
+      "within_4gb_budget": true,
+      "stage_mean_ms": {
+        "preprocess_ms": 37.9,
+        "inference_ms": 756.9,
+        "wbf_ms": 0.6,
+        "anatomy_ms": 1226.5,
+        "render_ms": 37.1
+      }
+    }
+  }
+}

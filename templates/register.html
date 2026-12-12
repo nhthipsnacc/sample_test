@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Đăng ký thành viên - AI Medical</title>
     <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
@@ -140,8 +141,12 @@
                 <p class="lead opacity-90">Hệ thống hỗ trợ chẩn đoán hình ảnh hàng đầu dành cho chuyên gia.</p>
             </div>
             <div class="brand-content testimonial">
-                <p class="fst-italic mb-2">"Công nghệ giúp chúng ta chẩn đoán nhanh hơn, chính xác hơn và cứu sống nhiều người hơn."</p>
-                <div class="d-flex align-items-center"><div class="fw-bold">— TS. BS. Nguyễn Văn A</div><small class="ms-2 opacity-75">(Bệnh viện TW)</small></div>
+                <p class="mb-2 small">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Hệ thống nguyên mẫu hỗ trợ sàng lọc X-quang ngực đa kiến trúc (RT-DETR-L + YOLOv8m + YOLO11m + PSPNet CTR),
+                    tự động ẩn danh hóa PHI trên ảnh DICOM và bảo vệ dữ liệu theo tài khoản bác sĩ.
+                </p>
+                <div class="small opacity-75">Lưu ý: Công cụ hỗ trợ sàng lọc, không thay thế chẩn đoán của bác sĩ chuyên khoa.</div>
             </div>
         </div>
         <div class="col-lg-7 form-side">
@@ -154,6 +159,7 @@
                     {% if messages %}<div class="alert alert-warning text-center rounded-pill py-2 small fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>{{ messages[0] }}</div>{% endif %}
                 {% endwith %}
                 <form method="POST" id="registerForm" onsubmit="combineAddress()">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="section-label text-primary">1. Thông tin Bác sĩ</div>
                     <div class="row mb-3">
                         <div class="col-md-7">
@@ -186,7 +192,7 @@
                                 <i class="fas fa-phone"></i>
                             </span>
                             <input type="text" 
-                                name="phone" 
+                                name="hotline" 
                                 class="form-control border-start-0 ps-0 shadow-none" 
                                 placeholder="Ví dụ: 0912345678" 
                                 required
@@ -237,18 +243,35 @@
                             <input type="password" name="password" class="form-control" placeholder="••••••" required>
                         </div>
                     </div>
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <label class="form-label">Nhập lại mật khẩu <span class="text-danger">*</span></label>
                         <input type="password" name="confirm_password" class="form-control" placeholder="••••••" required>
                     </div>
+                    {% if offline_demo_auth %}
+                    <div class="form-check p-3 ps-5 mb-3 rounded-3 border bg-light">
+                        <input class="form-check-input" type="checkbox" name="skip_email_verify" id="skipEmailVerify" value="1" checked>
+                        <label class="form-check-label small fw-bold text-dark" for="skipEmailVerify">
+                            <i class="fas fa-wifi-slash text-warning me-1"></i> Bỏ qua xác minh Email online (Chế độ Hội trường / Testing Offline)
+                        </label>
+                        <div class="text-muted" style="font-size:0.78rem;">Kích hoạt tài khoản và vào thẳng Dashboard không cần nhận mã OTP qua Gmail.</div>
+                    </div>
+                    {% endif %}
                     <button type="submit" class="btn btn-primary btn-register w-100 text-white">
                         Đăng Ký Tài Khoản <i class="fas fa-arrow-right ms-2"></i>
                     </button>
-                    <div class="text-center mt-4 small">
-                        <span class="text-muted">Đã có tài khoản?</span>
-                        <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold ms-1 text-primary">Đăng nhập ngay</a>
-                    </div>
                 </form>
+                {% if offline_demo_auth %}
+                <form method="POST" action="{{ url_for('demo_login') }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-warning text-dark w-100 py-2 rounded-3 fw-bold small">
+                        <i class="fas fa-bolt text-warning me-1"></i> Bỏ qua đăng ký — Vào thẳng chế độ Hội trường (Testing)
+                    </button>
+                </form>
+                {% endif %}
+                <div class="text-center mt-4 small">
+                    <span class="text-muted">Đã có tài khoản?</span>
+                    <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold ms-1 text-primary">Đăng nhập ngay</a>
+                </div>
             </div>
         </div>
     </div>

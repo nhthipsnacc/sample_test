@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-09 20:34:54",
+  "zero_vindr_overlap": true,
+  "datasets": {
+    "montgomery": {
+      "dataset": "Montgomery County Chest X-ray Set (NLM/NIH — 0% VinDr-CXR overlap)",
+      "preprocess_mode": "clahe",
+      "total_images": 138,
+      "runtime_sec": 288.6,
+      "anatomy_pspnet": {
+        "evaluated_images": 138,
+        "left_lung_dice": {
+          "mean": 0.8256,
+          "std": 0.0363,
+          "ci95_low": 0.8193,
+          "ci95_high": 0.8319
+        },
+        "left_lung_iou": {
+          "mean": 0.7046,
+          "std": 0.052,
+          "ci95_low": 0.6956,
+          "ci95_high": 0.7138
+        },
+        "right_lung_dice": {
+          "mean": 0.9017,
+          "std": 0.0297,
+          "ci95_low": 0.8964,
+          "ci95_high": 0.9066
+        },
+        "right_lung_iou": {
+          "mean": 0.8222,
+          "std": 0.0471,
+          "ci95_low": 0.8139,
+          "ci95_high": 0.8301
+        },
+        "combined_lung_dice": {
+          "mean": 0.8658,
+          "std": 0.0236,
+          "ci95_low": 0.8619,
+          "ci95_high": 0.8698
+        },
+        "combined_lung_iou": {
+          "mean": 0.7641,
+          "std": 0.0364,
+          "ci95_low": 0.7581,
+          "ci95_high": 0.7702
+        },
+        "ctr_valid_rate": 0.9928,
+        "ctr_mean": 0.424
+      },
+      "screening_image_level": {
+        "normal_count": 80,
+        "abnormal_count": 58,
+        "ensemble_unthresholded": {
+          "auroc": 0.9487,
+          "ci95_low": 0.9059,
+          "ci95_high": 0.9832,
+          "auprc": 0.9024
+        },
+        "operating_point": {
+          "sensitivity": 0.9483,
+          "specificity": 0.8875,
+          "normal_fpr": 0.1125,
+          "ppv": 0.8594,
+          "npv": 0.9595,
+          "tp": 55,
+          "fp": 9,
+          "tn": 71,
+          "fn": 3
+        },
+        "single_models_auroc": {
+          "rtdetr_l": {
+            "auroc": 0.9516,
+            "ci95_low": 0.9094,
+            "ci95_high": 0.9857,
+            "auprc": 0.9099
+          },
+          "yolov8m": {
+            "auroc": 0.9366,
+            "ci95_low": 0.889,
+            "ci95_high": 0.9774,
+            "auprc": 0.8756
+          },
+          "yolo11m": {
+            "auroc": 0.9302,
+            "ci95_low": 0.8809,
+            "ci95_high": 0.9701,
+            "auprc": 0.862
+          }
+        }
+      }
+    },
+    "nih_bbox": {
+      "dataset": "NIH ChestX-ray14 BBox_List_2017",
+      "status": "images_not_present_locally",
+      "metadata_rows_total": 984,
+      "mapped_classes": [
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      "excluded_vindr_classes": [
+        0,
+        2,
+        6,
+        8
+      ],
+      "note": "Metadata CSV đã tải sẵn; tải thêm gói ảnh NIH (.png) vào thư mục --nih-image-dir để chạy đánh giá bbox đầy đủ."
+    }
+  }
+}

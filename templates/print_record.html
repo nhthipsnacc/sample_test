@@ -5,125 +5,184 @@
     <title>Phiếu kết quả - {{ patient.name }}</title>
     <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
-    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
     <style>
-        body { font-family: 'Times New Roman', serif; background: #525659; }
+        body { font-family: 'Times New Roman', serif; background: #525659; color: #111; }
         .page-a4 {
-            background: white;
-            width: 210mm;
-            min-height: 297mm;
-            margin: 20px auto;
-            padding: 20mm;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
-            position: relative;
+            background: white; width: 210mm; min-height: 297mm;
+            margin: 20px auto; padding: 16mm 18mm;
+            box-shadow: 0 0 12px rgba(0,0,0,0.45); position: relative;
         }
-        .hospital-header h4 { font-weight: 900; color: #0d6efd; text-transform: uppercase; margin: 0; }
-        .hospital-header p { font-size: 0.9rem; color: #666; margin: 0; }
-        .doc-title { text-align: center; margin-top: 30px; margin-bottom: 30px; }
-        .doc-title h2 { font-weight: 800; text-transform: uppercase; color: #000; font-size: 1.8rem; }
-        .info-table { width: 100%; margin-bottom: 20px; font-size: 1.1rem; }
-        .info-table td { padding: 6px 0; vertical-align: top; }
-        .label-text { font-weight: 700; width: 160px; color: #333; }
-        .content-text { font-weight: 500; color: #000; border-bottom: 1px dashed #ccc; width: 100%; display: inline-block; }
-        .image-section { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px; justify-content: center; }
-        .img-box { width: 48%; border: 1px solid #ddd; padding: 5px; text-align: center; margin-bottom: 15px; }
-        .img-print { width: 100%; height: 250px; object-fit: contain; background: #000; }
-        .footer-sign { margin-top: 50px; display: flex; justify-content: space-between; page-break-inside: avoid; }
+        .doc-title { text-align: center; margin: 18px 0 18px; }
+        .doc-title h2 { font-weight: 800; text-transform: uppercase; font-size: 1.55rem; margin-bottom: 4px; }
+        .section-h { font-weight: 800; text-transform: uppercase; border-bottom: 2px solid #111; padding-bottom: 4px; margin: 16px 0 10px; font-size: 1.02rem; }
+        .info-table { width: 100%; font-size: 1rem; margin-bottom: 10px; }
+        .info-table td { padding: 4px 0; vertical-align: top; }
+        .label-text { font-weight: 700; width: 145px; }
+        .img-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+        .img-box { width: 48%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; page-break-inside: avoid; }
+        .img-print { width: 100%; height: 220px; object-fit: contain; background: #000; }
+        .disclaimer { font-size: 0.85rem; font-style: italic; background: #f8fafc; border: 1px dashed #94a3b8; padding: 8px 10px; margin-top: 12px; }
+        .footer-sign { margin-top: 28px; display: flex; justify-content: space-between; page-break-inside: avoid; }
         .sign-box { text-align: center; width: 45%; }
-        .print-actions { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; gap: 10px; }
+        .print-actions { position: fixed; top: 18px; right: 18px; z-index: 999; display: flex; gap: 8px; }
         @media print {
-            body { background: white; -webkit-print-color-adjust: exact; }
-            .page-a4 { width: 100%; margin: 0; padding: 10mm 10mm; box-shadow: none; border: none; }
+            body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-a4 { width: 100%; margin: 0; padding: 10mm 12mm; box-shadow: none; }
             .print-actions { display: none !important; }
-            .img-print { -webkit-filter: grayscale(100%); filter: grayscale(100%); } /* In đen trắng cho rõ X-Quang */
             @page { size: A4; margin: 0; }
         }
     </style>
 </head>
 <body>
     <div class="print-actions">
-        <button onclick="window.print()" class="btn btn-primary shadow fw-bold"><i class="fas fa-print"></i> In ngay</button>
+        <button onclick="window.print()" class="btn btn-primary shadow fw-bold"><i class="fas fa-print me-1"></i>In phiếu A4</button>
         <button onclick="window.close()" class="btn btn-secondary shadow fw-bold">Đóng</button>
     </div>
+
     <div class="page-a4">
-        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <!-- Header phòng khám -->
+        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom">
             <div class="d-flex align-items-center">
                 {% if doctor.clinic_logo %}
-                    <img src="{{ url_for('static', filename=doctor.clinic_logo) }}" 
-                        alt="Logo" 
-                        style="height: 80px; width: auto; max-width: 150px; margin-right: 20px; object-fit: contain;">
+                    <img src="{{ url_for('static', filename=doctor.clinic_logo) }}" alt="Logo" style="height: 68px; max-width: 130px; margin-right: 16px; object-fit: contain;">
                 {% endif %}
                 <div>
-                    <h4 class="fw-bold text-uppercase m-0 text-primary">{{ doctor.workplace or 'PHÒNG KHÁM CHUYÊN KHOA' }}</h4>
+                    <h5 class="fw-bold text-uppercase m-0 text-primary">{{ doctor.workplace or 'PHÒNG KHÁM CHẨN ĐOÁN HÌNH ẢNH' }}</h5>
                     <div class="small">{{ doctor.clinic_address or 'Địa chỉ chưa cập nhật' }}</div>
                     <div class="small fw-bold">Hotline: {{ doctor.hotline or '---' }}</div>
                 </div>
             </div>
-            <div class="text-end">
-                <h5 class="fw-bold m-0">PHIẾU KẾT QUẢ CHẨN ĐOÁN</h5>
-                <div class="text-muted small">Mã bệnh nhân: #{{ patient.unique_id }}</div>
-                <div class="text-muted small">Ngày in: {{ now.strftime('%d/%m/%Y %H:%M') }}</div>
+            <div class="text-end small">
+                <div class="fw-bold">MÃ HỒ SƠ: #{{ patient.unique_id }}</div>
+                <div>Ngày khám: {{ visit.visit_date.strftime('%d/%m/%Y %H:%M') }}</div>
+                <div>Ngày in: {{ now.strftime('%d/%m/%Y %H:%M') }}</div>
             </div>
         </div>
+
         <div class="doc-title">
-            <h2>PHIẾU KẾT QUẢ CHẨN ĐOÁN HÌNH ẢNH</h2>
-            <div class="fst-italic">Số hồ sơ: #{{ patient.unique_id }}</div>
+            <h2>PHIẾU KẾT QUẢ CHẨN ĐOÁN HÌNH ẢNH X-QUANG NGỰC</h2>
+            <div class="small fst-italic">Hỗ trợ sàng lọc bởi Hệ thống AI Đa kiến trúc (RT-DETR-L + YOLOv8m + YOLO11m)</div>
         </div>
-        <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark mb-3 pb-1">I. THÔNG TIN BỆNH NHÂN</h5>
+
+        <!-- I. Thông tin bệnh nhân -->
+        <div class="section-h">I. Thông tin bệnh nhân & Lâm sàng</div>
         <table class="info-table">
             <tr>
                 <td class="label-text">Họ và tên:</td>
-                <td><span class="content-text text-uppercase fw-bold">{{ patient.name }}</span></td>
-            </tr>
-            <tr>
-                <td class="label-text">Ngày sinh:</td>
-                <td>
-                    <span class="content-text" style="width: 40%;">{{ patient.dob }}</span>
-                    <span class="label-text ms-3" style="width: auto;">Giới tính:</span>
-                    <span class="content-text" style="width: 20%;">{{ patient.gender }}</span>
-                </td>
+                <td class="text-uppercase fw-bold">{{ patient.name }}</td>
+                <td class="label-text">Ngày sinh / Tuổi:</td>
+                <td>{{ patient.dob }} ({{ patient.age }} tuổi) — {{ patient.gender }}</td>
             </tr>
             <tr>
                 <td class="label-text">Địa chỉ:</td>
-                <td><span class="content-text">{{ patient.address }}</span></td>
+                <td colspan="3">{{ patient.address or '---' }}</td>
             </tr>
             <tr>
-                <td class="label-text">Lâm sàng:</td>
-                <td><span class="content-text">{{ patient.symptoms or 'Không có ghi chú' }}</span></td>
+                <td class="label-text">Triệu chứng lâm sàng:</td>
+                <td colspan="3">{{ visit.symptoms or 'Không ghi nhận triệu chứng đặc biệt' }}</td>
+            </tr>
+            <tr>
+                <td class="label-text">Phân tầng ưu tiên:</td>
+                <td colspan="3"><strong>{{ triage_meta.label }}</strong> {% if visit.triage_score %}(Điểm Triage: {{ visit.triage_score|round(1) }}/100){% endif %}</td>
             </tr>
         </table>
-        <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark mb-3 pb-1 mt-4">II. HÌNH ẢNH & KẾT QUẢ AI</h5>
-        <div class="image-section">
-            {% for res in patient.results %}
-            <div class="img-box">
-                <img src="{{ url_for('static', filename=res.result_path.replace('results/res_', 'results/tmp_')) }}" class="img-print">
-            </div>
+
+        <!-- II. Hình ảnh chẩn đoán & Bản đồ XAI -->
+        <div class="section-h">II. Hình ảnh X-Quang & Trực quan hóa AI</div>
+        <div class="img-grid">
+            {% for res in results %}
+                <div class="img-box">
+                    <img src="{{ media_url(res.result_path) }}" class="img-print" alt="Kết quả AI">
+                    <div class="small fw-bold mt-1">{{ res.image_name }} — Định vị tổn thương (Ensemble)</div>
+                </div>
+                {% if res.gradcam_path %}
+                <div class="img-box">
+                    <img src="{{ media_url(res.gradcam_path) }}" class="img-print" alt="Bản đồ Grad-CAM">
+                    <div class="small fw-bold mt-1">Bản đồ nhiệt Detection Grad-CAM / HiResCAM (Gradient)</div>
+                </div>
+                {% elif res.xai_heatmap_path %}
+                <div class="img-box">
+                    <img src="{{ media_url(res.xai_heatmap_path) }}" class="img-print" alt="Bản đồ XAI">
+                    <div class="small fw-bold mt-1">Bản đồ nhiệt giải thích (Dual-Architecture XAI)</div>
+                </div>
+                {% elif res.consensus_map_path %}
+                <div class="img-box">
+                    <img src="{{ media_url(res.consensus_map_path) }}" class="img-print" alt="Bản đồ đồng thuận">
+                    <div class="small fw-bold mt-1">Bản đồ đồng thuận đa kiến trúc (1/3 • 2/3 • 3/3)</div>
+                </div>
+                {% endif %}
             {% endfor %}
         </div>
-        <h5 class="fw-bold text-uppercase border-bottom border-2 border-dark mb-3 pb-1 mt-4">III. KẾT LUẬN CỦA BÁC SĨ</h5>
-        <div style="min-height: 100px; border: 1px dotted #ccc; padding: 10px;">
-            <p>Qua hình ảnh X-Quang và phân tích AI, nhận thấy:</p>
-            <ul>
-                {% for res in patient.results %}
-                    {% if res.ai_result != 'Normal' %}
-                        <li>Phát hiện dấu hiệu <b>{{ res.ai_result }}</b> (Độ tin cậy: {{ (res.confidence * 100)|int }}%)</li>
-                    {% endif %}
+
+        <!-- III. Bảng chi tiết phát hiện & CTR -->
+        <div class="section-h">III. Chi tiết phân tích AI & Chỉ số giải phẫu</div>
+        {% set ns = namespace(has_findings=false) %}
+        {% for res in results %}{% if res.findings %}{% set ns.has_findings = true %}{% endif %}{% endfor %}
+
+        {% if ns.has_findings %}
+        <table class="table table-bordered table-sm small mb-2">
+            <thead class="table-light">
+                <tr>
+                    <th>Tổn thương nghi ngờ</th>
+                    <th>Vị trí giải phẫu (Chuẩn X-quang)</th>
+                    <th>Kích thước</th>
+                    <th>Độ tin cậy</th>
+                    <th>Đồng thuận</th>
+                    <th>Mức độ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in results %}
+                    {% for f in res.findings %}
+                    <tr>
+                        <td><strong>{{ f.class_name_vi or f.class_name }}</strong> ({{ f.class_name }})</td>
+                        <td>{{ f.anatomical_region }}</td>
+                        <td>{{ (f.size_mm ~ ' mm') if f.size_mm else '---' }}</td>
+                        <td>{{ (f.confidence * 100)|round(0)|int }}%</td>
+                        <td>{{ f.consensus_count }}/{{ f.total_models }}</td>
+                        <td>{{ 'Khẩn cấp' if f.severity >= 3 else ('Theo dõi' if f.severity == 2 else 'Lưu ý') }}</td>
+                    </tr>
+                    {% endfor %}
                 {% endfor %}
-            </ul>
-            <p class="fst-italic">(Đề nghị kết hợp lâm sàng để có chẩn đoán chính xác nhất)</p>
+            </tbody>
+        </table>
+        {% else %}
+            <p class="small mb-2">Không phát hiện tổn thương bất thường vượt ngưỡng sàng lọc trên các phim đã phân tích.</p>
+        {% endif %}
+
+        {% for res in results %}
+            {% if res.ctr_meta and res.ctr_meta.get('interpretation') %}
+                <div class="small mb-1"><strong>Chỉ số Tim-Ngực tự động (PSPNet Segmentation):</strong> {{ res.ctr_meta.get('interpretation') }}.</div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- IV. Kết luận & Nhận định của bác sĩ -->
+        <div class="section-h">IV. Nhận định & Kết luận của Bác sĩ chuyên khoa</div>
+        <div style="min-height: 85px; border: 1px dotted #94a3b8; padding: 8px 10px; font-size: 0.94rem;">
+            {% for res in results %}
+                {% if res.clinical_narrative %}
+                    <div style="white-space: pre-line; margin-bottom: 6px;">{{ res.clinical_narrative }}</div>
+                {% endif %}
+            {% endfor %}
         </div>
+
+        <div class="disclaimer">
+            <strong>Khuyến cáo & Giới hạn công nghệ:</strong> Hệ thống AI Medical (Phiên bản {{ results[0].model_version if results else 'v2.0-hybrid-ensemble' }})
+            chỉ đóng vai trò công cụ hỗ trợ sàng lọc, định vị tổn thương và cung cấp bằng chứng XAI cho bác sĩ. Kết quả cuối cùng phải do bác sĩ chuyên khoa Chẩn đoán hình ảnh xác nhận kết hợp lâm sàng.
+        </div>
+
         <div class="footer-sign">
             <div class="sign-box">
-                </div>
+                <div class="small text-muted fst-italic">Độ bất định AI: {{ results[0].uncertainty_level if results else '---' }}</div>
+            </div>
             <div class="sign-box">
                 <div class="fst-italic">Ngày {{ now.day }} tháng {{ now.month }} năm {{ now.year }}</div>
                 <div class="fw-bold text-uppercase mt-1">Bác sĩ chuyên khoa</div>
-                <br><br><br><br>
+                <br><br><br>
                 <div class="fw-bold text-uppercase">BS. {{ doctor.full_name }}</div>
             </div>
         </div>
     </div>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
 </body>
 </html>

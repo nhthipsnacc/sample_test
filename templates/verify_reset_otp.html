@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xác minh Email - AI Medical</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Xác minh OTP khôi phục mật khẩu - AI Medical</title>
     <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -19,9 +20,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2070&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
             position: relative;
         }
         .overlay {
@@ -108,16 +107,17 @@
                 {% endif %}
             {% endwith %}
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3 text-start">
                     <label class="small fw-bold text-uppercase text-muted ms-1 mb-1">Nhập mã OTP (6 số)</label>
-                    <input type="text" name="otp_code" class="form-control otp-input" placeholder="------" maxlength="6" required autocomplete="off">
+                    <input type="text" name="otp_code" class="form-control otp-input" placeholder="------" maxlength="6" required autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                 </div>
                 <button type="submit" class="btn-verify">
                     Xác nhận <i class="fas fa-arrow-right ms-2"></i>
                 </button>
             </form>
-            <a href="{{ url_for('dashboard') }}" class="link-back">
-                <i class="fas fa-user-times me-2"></i> Hủy.
+            <a href="{{ url_for('login') }}" class="link-back">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại đăng nhập
             </a>
         </div>
     </div>

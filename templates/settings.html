@@ -1,509 +1,275 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cài đặt - AI Medical</title>
-    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">  
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cropper.min.css') }}">
-    <style>
-        /* --- GIỮ NGUYÊN CSS SIDEBAR GỐC THEO YÊU CẦU --- */
-        :root {
-            --primary: #0d6efd;
-            --bg-body: #f3f4f6;
-            --text-main: #212529;
-            --card-radius: 20px;
-        }
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-        }
-        .sidebar {
-            width: 280px;
-            height: 100vh;
-            position: fixed;
-            top: 0; left: 0;
-            background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
-            color: white;
-            padding: 25px;
-            z-index: 1000;
-            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
-            display: flex; flex-direction: column;
-        }
-        .brand-logo { 
-            font-size: 1.5rem; font-weight: 800; color: #60a5fa; 
-            display: flex; align-items: center; margin-bottom: 50px; padding-left: 10px; 
-        }
-        .nav-link {
-            color: #9ca3af;
-            padding: 15px 20px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            font-weight: 700;
-            transition: all 0.3s ease;
-        }
-        .nav-link:hover, .nav-link.active {
-            background-color: rgba(255, 255, 255, 0.1);
-            color: white;
-            transform: translateX(5px);
-        }
-        .nav-link i { margin-right: 15px; font-size: 1.2rem; width: 25px; text-align: center; }
-        .user-profile { 
-            background: rgba(255, 255, 255, 0.05); 
-            border-radius: 16px; padding: 15px; 
-            display: flex; align-items: center; margin-top: auto; 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-        }
+{% extends "base.html" %}
+{% block title %}Cấu hình hệ thống - AI Medical{% endblock %}
 
-        /* --- CẢI THIỆN GIAO DIỆN NỘI DUNG (MAIN CONTENT) --- */
-        .main-content {
-            margin-left: 280px;
-            padding: 40px 50px;
-        }
-        
-        /* Card cài đặt chính */
-        .settings-card {
-            background: white;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
-            border: 1px solid rgba(0,0,0,0.05);
-            overflow: hidden;
-            min-height: 650px;
-            display: flex;
-        }
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cropper.min.css') }}">
+{% endblock %}
 
-        /* Menu tab bên trái card */
-        .settings-menu {
-            width: 260px;
-            background-color: #fafbfc;
-            border-right: 1px solid #f1f5f9;
-            padding: 30px 15px;
-        }
-        .list-group-item {
-            border: none;
-            background: transparent;
-            padding: 14px 20px;
-            font-weight: 700;
-            color: #64748b;
-            border-radius: 14px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-        }
-        .list-group-item:hover {
-            background-color: #f1f5f9;
-            color: #1e293b;
-        }
-        .list-group-item.active {
-            background-color: #eef2ff;
-            color: #4f46e5;
-        }
-        .list-group-item i { width: 24px; margin-right: 12px; font-size: 1.1rem; }
+{% block page_css %}
+<style>
+    .autocomplete-wrapper { position: relative; }
+    .custom-dropdown-list {
+        position: absolute; top: 100%; left: 0; right: 0; z-index: 999;
+        background: white; border: 1px solid #e5e7eb; border-radius: 0 0 12px 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 210px; overflow-y: auto; display: none;
+    }
+    .dropdown-item { padding: 9px 14px; cursor: pointer; font-size: 0.88rem; }
+    .dropdown-item:hover { background-color: #eef2ff; color: var(--primary); font-weight: 700; }
+    .logo-preview-box {
+        width: 84px; height: 84px; border-radius: 50%; overflow: hidden;
+        border: 3px solid #e5e7eb; display: flex; align-items: center; justify-content: center; background: #f8fafc;
+    }
+    .img-container img { max-width: 100%; max-height: 400px; }
+</style>
+{% endblock %}
 
-        /* Vùng nội dung bên phải card */
-        .settings-content {
-            flex: 1;
-            padding: 40px 60px;
-        }
-        .section-title {
-            font-weight: 800;
-            font-size: 1.4rem;
-            margin-bottom: 35px;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-        }
-        .section-title i { margin-right: 12px; color: #4f46e5; }
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Cấu hình Hệ thống & Động cơ AI</h3>
+        <p class="text-muted small mb-0">Quản lý thông tin bác sĩ/phòng khám, chế độ suy luận RTX A1000 4GB và bảo mật tài khoản.</p>
+    </div>
+</div>
 
-        /* Input styling hiện đại */
-        .form-label {
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .form-control {
-            border-radius: 12px;
-            padding: 12px 16px;
-            border: 1px solid #e2e8f0;
-            background-color: #f8fafc;
-            transition: 0.3s;
-        }
-        .form-control:focus {
-            background-color: white;
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
-        }
-
-        /* Group thông tin địa chỉ */
-        .address-group {
-            background-color: #f8fafc;
-            border-radius: 20px;
-            padding: 25px;
-            border: 1px solid #f1f5f9;
-        }
-
-        /* Logo Preview Box */
-        .logo-preview-box {
-            width: 90px; height: 90px;
-            border-radius: 20px;
-            border: 2px dashed #e2e8f0;
-            background: #fff;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            transition: 0.3s;
-        }
-        .logo-preview-box:hover { border-color: #4f46e5; }
-
-        /* Nút lưu */
-        .btn-save {
-            background: #4f46e5;
-            border: none;
-            border-radius: 14px;
-            padding: 14px 35px;
-            font-weight: 700;
-            color: white;
-            transition: 0.3s;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
-        }
-        .btn-save:hover {
-            background: #4338ca;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
-        }
-
-        /* Autocomplete logic */
-        .autocomplete-wrapper { position: relative; }
-        .custom-dropdown-list {
-            position: absolute; top: 100%; left: 0; right: 0; z-index: 1000;
-            background: white; border: 1px solid #e2e8f0; border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 200px; overflow-y: auto; display: none; margin-top: 5px;
-        }
-        .dropdown-item { padding: 12px 15px; cursor: pointer; font-size: 0.9rem; }
-        .dropdown-item:hover { background-color: #f1f5f9; color: #4f46e5; }
-
-        .img-container { max-height: 450px; display: flex; justify-content: center; }
-        .cropper-view-box, .cropper-face { border-radius: 50%; }
-    </style>
-</head>
-<body>
-   <nav class="sidebar d-flex flex-column">
-        <div class="brand-logo">
-            <i class="fas fa-robot me-3"></i> AI Medical
-        </div>
-        <div class="nav flex-column flex-grow-1">
-            <a href="{{ url_for('dashboard') }}" class="nav-link">
-                <i class="fas fa-chart-pie"></i> Tổng quan
-            </a>
-            <a href="{{ url_for('patients_list') }}" class="nav-link">
-                <i class="fas fa-list-ul"></i> Danh sách bệnh nhân
-            </a>
-            <a href="{{ url_for('settings') }}" class="nav-link active">
-                <i class="fas fa-cog"></i> Cài đặt
-            </a>
-        </div>
-        <div class="user-profile mt-4">
-            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; font-size: 1.1rem;">
-                <i class="fas fa-user-md"></i>
-            </div>
-            <div class="ms-3 overflow-hidden">
-                <div class="fw-bold text-white text-truncate">BS. {{ name }}</div>
-                <a href="{{ url_for('logout') }}" class="text-danger small text-decoration-none fw-bold" style="font-size: 0.8rem;">
-                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="soft-card p-3">
+            <div class="list-group list-group-flush" role="tablist">
+                <a class="list-group-item list-group-item-action rounded-3 mb-1 fw-bold {{ 'active' if active_tab == 'profile' else '' }}" data-bs-toggle="list" href="#list-profile" role="tab">
+                    <i class="fas fa-id-card me-2"></i>Hồ sơ bác sĩ
+                </a>
+                <a class="list-group-item list-group-item-action rounded-3 mb-1 fw-bold {{ 'active' if active_tab == 'ai' else '' }}" data-bs-toggle="list" href="#list-ai" role="tab">
+                    <i class="fas fa-microchip me-2"></i>Cấu hình AI & GPU
+                </a>
+                <a class="list-group-item list-group-item-action rounded-3 fw-bold {{ 'active' if active_tab == 'security' else '' }}" data-bs-toggle="list" href="#list-security" role="tab">
+                    <i class="fas fa-user-shield me-2"></i>Đổi mật khẩu
                 </a>
             </div>
         </div>
-    </nav>
+    </div>
 
-    <div class="main-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold mb-0">Cài đặt hệ thống</h3>
-        </div>
-        
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else 'warning' if category == 'warning' else 'success' }} alert-dismissible fade show mb-4 border-0 shadow-sm rounded-4" role="alert">
-                        <i class="fas {{ 'fa-exclamation-circle' if category == 'error' or category == 'warning' else 'fa-check-circle' }} me-2"></i>
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+    <div class="col-lg-9">
+        <div class="soft-card">
+            <div class="tab-content">
+                <!-- Tab 1: Hồ sơ -->
+                <div class="tab-pane fade {{ 'show active' if active_tab == 'profile' else '' }}" id="list-profile" role="tabpanel">
+                    <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-user-circle text-primary me-2"></i>Thông tin cá nhân & Phòng khám</h5>
+                    <form method="POST" onsubmit="return combineAddress(event)" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update_profile">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="logo-preview-box me-3 shadow-sm">
+                                {% if user.clinic_logo %}
+                                    <img id="currentLogo" src="{{ url_for('static', filename=user.clinic_logo) }}?v={{ range(1, 1000)|random }}" style="width:100%;height:100%;object-fit:cover;">
+                                {% else %}
+                                    <div id="placeholderLogo" class="text-muted"><i class="fas fa-clinic-medical fa-2x"></i></div>
+                                    <img id="currentLogo" src="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <label class="form-label fw-bold small">Logo phòng khám (dùng trên phiếu in A4)</label>
+                                <input type="file" id="logoInput" name="clinic_logo" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
 
-        <div class="settings-card">
-            <div class="settings-menu">
-                <div class="list-group" id="list-tab" role="tablist">
-                    <a class="list-group-item list-group-item-action {{ 'active' if active_tab == 'profile' else '' }}" data-bs-toggle="list" href="#list-profile" role="tab">
-                        <i class="fas fa-id-card"></i> Hồ sơ bác sĩ
-                    </a>
-                    <a class="list-group-item list-group-item-action {{ 'active' if active_tab == 'ai' else '' }}" data-bs-toggle="list" href="#list-ai" role="tab">
-                        <i class="fas fa-microchip"></i> Cấu hình AI
-                    </a>
-                    <a class="list-group-item list-group-item-action {{ 'active' if active_tab == 'security' else '' }}" data-bs-toggle="list" href="#list-security" role="tab">
-                        <i class="fas fa-user-shield"></i> Bảo mật
-                    </a>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Họ và tên bác sĩ</label>
+                                <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Chuyên khoa</label>
+                                <input type="text" name="specialty" class="form-control" value="{{ settings.specialty or 'Chẩn đoán hình ảnh' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Cơ quan / Nơi công tác</label>
+                                <input type="text" name="workplace" class="form-control" value="{{ user.workplace or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Hotline phòng khám</label>
+                                <input type="text" name="hotline" class="form-control" value="{{ user.hotline or '' }}" placeholder="09xx xxx xxx">
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <label class="form-label fw-bold small text-primary mb-2"><i class="fas fa-map-marked-alt me-1"></i>Địa chỉ hoạt động</label>
+                            <div class="small text-muted mb-2">Hiện tại: <strong>{{ user.clinic_address or 'Chưa cập nhật' }}</strong></div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <div class="autocomplete-wrapper">
+                                        <input type="text" class="form-control form-control-sm" id="province" placeholder="Tìm Tỉnh/Thành phố..." autocomplete="off">
+                                        <div id="provinceList" class="custom-dropdown-list"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="autocomplete-wrapper">
+                                        <input type="text" class="form-control form-control-sm" id="ward" placeholder="Tìm Phường/Xã..." autocomplete="off" disabled>
+                                        <div id="wardList" class="custom-dropdown-list"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="text" class="form-control form-control-sm" id="house_address" placeholder="Số nhà, tên đường...">
+                            <input type="hidden" name="clinic_address" id="final_address" value="{{ user.clinic_address or '' }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu thay đổi hồ sơ</button>
+                    </form>
                 </div>
-            </div>
-            
-            <div class="settings-content">
-                <div class="tab-content">
-                    
-                    <div class="tab-pane fade {{ 'show active' if active_tab == 'profile' else '' }}" id="list-profile" role="tabpanel">
-                        <h4 class="section-title"><i class="fas fa-user-circle"></i>Thông tin cá nhân</h4>
-                        <form method="POST" onsubmit="combineAddress()" enctype="multipart/form-data">
-                            <input type="hidden" name="action" value="update_profile">
-                            
-                            <div class="d-flex align-items-center mb-5">
-                                <div class="me-4 position-relative">
-                                    <div class="logo-preview-box shadow-sm">
-                                        {% if user.clinic_logo %}
-                                            <img id="currentLogo" src="{{ url_for('static', filename=user.clinic_logo) }}?v={{ range(1, 1000)|random }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                        {% else %}
-                                            <div id="placeholderLogo" class="text-muted"><i class="fas fa-clinic-medical fa-2x"></i></div>
-                                            <img id="currentLogo" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <label class="form-label">Logo phòng khám</label>
-                                    <input type="file" id="logoInput" name="clinic_logo" class="form-control form-control-sm" accept="image/*">
-                                    <div class="form-text mt-1" style="font-size: 0.75rem;">Định dạng: JPG, PNG. Hệ thống sẽ tự động cắt tròn.</div>
-                                </div>
-                            </div>
 
-                            <div class="row mb-4">
-                                <div class="col-md-6">
-                                    <label class="form-label">Họ và tên bác sĩ</label>
-                                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Cơ quan / Nơi công tác</label>
-                                    <input type="text" name="workplace" class="form-control" value="{{ user.workplace or '' }}">
-                                </div>
-                            </div>
+                <!-- Tab 2: Cấu hình AI & GPU -->
+                <div class="tab-pane fade {{ 'show active' if active_tab == 'ai' else '' }}" id="list-ai" role="tabpanel">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-robot text-primary me-2"></i>Cấu hình Động cơ AI & Quản lý VRAM</h5>
 
-                            <div class="address-group mb-4">
-                                <label class="form-label text-primary mb-3" style="text-transform: none;"><i class="fas fa-map-marked-alt me-2"></i>Địa chỉ hoạt động</label>
-                                <div class="small mb-3 text-muted">
-                                    <i class="fas fa-info-circle me-1"></i> Hiện tại: <span class="fw-bold">{{ user.clinic_address or 'Chưa cập nhật' }}</span>
-                                </div>
-                                <div class="row g-2 mb-2">
-                                    <div class="col-md-6">
-                                        <div class="autocomplete-wrapper">
-                                            <input type="text" class="form-control border-0" id="province" placeholder="Tìm Tỉnh/Thành phố..." autocomplete="off">
-                                            <div id="provinceList" class="custom-dropdown-list"></div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="autocomplete-wrapper">
-                                            <input type="text" class="form-control border-0" id="ward" placeholder="Tìm Phường/Xã..." autocomplete="off" disabled>
-                                            <div id="wardList" class="custom-dropdown-list"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <input type="text" class="form-control border-0" id="house_address" placeholder="Số nhà, tên đường...">
-                                <input type="hidden" name="clinic_address" id="final_address" value="{{ user.clinic_address or '' }}">
-                            </div>
-
-                            <div class="mb-5 col-md-6">
-                                <label class="form-label">Số điện thoại liên hệ</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone-alt text-muted small"></i></span>
-                                    <input type="text" name="hotline" class="form-control border-start-0" value="{{ user.hotline or '' }}" placeholder="09xx xxx xxx">
-                                </div>
-                            </div>
-                            
-                            <button type="submit" class="btn btn-save">Lưu thay đổi hồ sơ</button>
-                        </form>
+                    <div class="alert alert-light border rounded-4 mb-4 small">
+                        <div class="row g-2">
+                            <div class="col-md-4"><strong>Thiết bị:</strong> {{ hw_status.device }}</div>
+                            <div class="col-md-4"><strong>Chế độ tính toán:</strong> {{ 'FP16 Tensor Cores (Swap RAM↔GPU)' if hw_status.fp16_enabled else 'CPU FP32' }}</div>
+                            <div class="col-md-4"><strong>Trạng thái hiệu chỉnh:</strong> <span class="badge bg-info text-dark">{{ registry.calibration_status }}</span></div>
+                        </div>
                     </div>
 
-                    <div class="tab-pane fade {{ 'show active' if active_tab == 'ai' else '' }}" id="list-ai" role="tabpanel">
-                        <h4 class="section-title"><i class="fas fa-robot"></i>Cấu hình mô hình AI</h4>
-                        <form method="POST">
-                            <input type="hidden" name="action" value="update_ai">
-                            <div class="mb-5 p-4 address-group">
-                                <label class="form-label d-flex justify-content-between mb-3" style="text-transform: none;">
-                                    <span>Ngưỡng độ tin cậy hiển thị (Confidence)</span>
-                                    <span class="badge bg-primary rounded-pill" id="confValue">{{ (settings.ai_confidence * 100)|int }}%</span>
-                                </label>
-                                <input type="range" name="ai_confidence" class="form-range" min="0" max="100" value="{{ (settings.ai_confidence * 100)|int }}" oninput="document.getElementById('confValue').innerText = this.value + '%'">
-                                <div class="d-flex justify-content-between text-muted mt-2" style="font-size: 0.75rem;">
-                                    <span>Nhạy bén</span>
-                                    <span>Chính xác cao</span>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-save">Cập nhật cấu hình</button>
-                        </form>
-                    </div>
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update_ai">
 
-                    <div class="tab-pane fade {{ 'show active' if active_tab == 'security' else '' }}" id="list-security" role="tabpanel">
-                        <h4 class="section-title"><i class="fas fa-key"></i>Bảo mật tài khoản</h4>
-                        <form method="POST" class="col-md-8">
-                            <input type="hidden" name="action" value="change_password">
-                            <div class="mb-3">
-                                <label class="form-label">Mật khẩu hiện tại</label>
-                                <input type="password" name="current_password" class="form-control" id="current_password">
+                        <div class="p-3 bg-light rounded-4 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold mb-0">Ngưỡng độ tin cậy nền (Confidence Baseline)</label>
+                                <span class="badge bg-primary rounded-pill px-3" id="confValue">{{ (settings.ai_confidence * 100)|round(0)|int }}%</span>
                             </div>
-                            <div class="mb-4">
-                                <label class="form-label">Mật khẩu mới</label>
-                                <input type="password" id="new_password" class="form-control" name="new_password">
+                            <input type="range" name="ai_confidence" class="form-range" min="10" max="75" value="{{ (settings.ai_confidence * 100)|round(0)|int }}" oninput="document.getElementById('confValue').innerText = this.value + '%'">
+                            <div class="d-flex justify-content-between text-muted" style="font-size:0.78rem;">
+                                <span>← Độ nhạy cao (Recall cao, hạn chế bỏ sót bệnh)</span>
+                                <span>Độ đặc hiệu cao (Ít cảnh báo giả) →</span>
                             </div>
-                            <button type="submit" class="btn btn-save" style="background: #dc3545;">Xác nhận đổi mật khẩu</button>
-                        </form>
-                    </div>
+                            <div class="form-text small">Hệ thống vẫn giữ mức lệch ngưỡng ưu tiên theo từng lớp bệnh trong <code>model/registry.yaml</code> (ví dụ ưu tiên độ nhạy cho Tràn khí & Nốt phổi).</div>
+                        </div>
+
+                        <div class="form-check form-switch p-3 ps-5 bg-light rounded-4 border mb-3">
+                            <input class="form-check-input" type="checkbox" name="ai_deep_analysis" id="chkDeep" {% if settings.ai_deep_analysis %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="chkDeep">Chế độ Chuyên sâu — Hybrid Ensemble 3 mô hình (RT-DETR-L + YOLOv8m + YOLO11m)</label>
+                            <div class="small text-muted">Tắt để chuyển sang <b>Chế độ Nhanh (Fast Mode)</b> chỉ chạy YOLOv8m FP16 (~0.1s/ảnh).</div>
+                        </div>
+
+                        <div class="form-check form-switch p-3 ps-5 bg-light rounded-4 border mb-3">
+                            <input class="form-check-input" type="checkbox" name="auto_analysis" id="chkAnatomy" {% if settings.auto_analysis %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="chkAnatomy">Tự động Phân vùng Phổi/Tim (TorchXRayVision PSPNet) & Đo chỉ số CTR</label>
+                            <div class="small text-muted">Định vị chính xác vùng giải phẫu (Trái/Phải chuẩn X-quang) và tính chỉ số Tim-Ngực tự động.</div>
+                        </div>
+
+                        <div class="alert alert-info small rounded-4 border mb-4">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            <strong>An toàn giải phẫu:</strong> Tùy chọn lật ngang (Horizontal Flip TTA) đã bị khóa cứng (<code>tta_hflip: false</code>) để bảo toàn quy ước giải phẫu Trái/Phải của tim, cung động mạch chủ và vòm hoành.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Cập nhật cấu hình AI</button>
+                    </form>
+                </div>
+
+                <!-- Tab 3: Bảo mật -->
+                <div class="tab-pane fade {{ 'show active' if active_tab == 'security' else '' }}" id="list-security" role="tabpanel">
+                    <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-key text-danger me-2"></i>Đổi mật khẩu</h5>
+                    <form method="POST" class="col-md-7">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="change_password">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Mật khẩu hiện tại</label>
+                            <input type="password" name="current_password" class="form-control" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small">Mật khẩu mới</label>
+                            <input type="password" name="new_password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Xác nhận đổi mật khẩu</button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+</div>
+{% endblock %}
 
-    <div class="modal fade" id="cropModal" tabindex="-1" data-bs-backdrop="static">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content border-0 shadow" style="border-radius: 20px;">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold">Cắt ảnh Logo</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="img-container rounded-3 overflow-hidden bg-light">
-                        <img id="imageToCrop" src="">
-                    </div>
-                </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary rounded-pill px-4" id="btnCrop">Cắt & Lưu</button>
-                </div>
+{% block modals %}
+<div class="modal fade" id="cropModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">Cắt ảnh Logo</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="img-container rounded-3 overflow-hidden bg-light text-center"><img id="imageToCrop" src=""></div></div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" id="btnCrop">Cắt & Lưu</button>
             </div>
         </div>
     </div>
+</div>
+{% endblock %}
 
-    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/cropper.min.js') }}"></script>
-    
-    <script>
-        // GIỮ NGUYÊN TOÀN BỘ LOGIC JAVASCRIPT GỐC CỦA BẠN
-        let allProvinces = [];
-        let allWards = [];
-        $(document).ready(function() {
-            $.getJSON('/api/get_provinces', function(data) { allProvinces = data; });
-            setupAutocomplete('#province', '#provinceList', () => allProvinces, function(selectedVal) { loadWards(selectedVal); });
-            $('#province').on('input', function() {
-                if (!allProvinces.includes($(this).val())) {
-                    $("#ward").val('').prop('disabled', true);
-                    allWards = []; 
-                } else { loadWards($(this).val()); }
-            });
-            setupAutocomplete('#ward', '#wardList', () => allWards, function(selectedVal) {});
-            $(document).on('click', function(e) { if (!$(e.target).closest('.autocomplete-wrapper').length) $('.custom-dropdown-list').hide(); });
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cropper.min.js') }}"></script>
+<script>
+    let allProvinces = [], allWards = [], cropper;
+    function removeAccents(str) { return (str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D"); }
+    $(document).ready(function() {
+        $.getJSON('/api/get_provinces', (d) => { allProvinces = d; });
+        setupAC('#province', '#provinceList', () => allProvinces, (v) => loadWards(v));
+        setupAC('#ward', '#wardList', () => allWards, null);
+        $('#province').on('input', function() {
+            if (!allProvinces.includes($(this).val())) { $("#ward").val('').prop('disabled', true); allWards = []; }
+            else { loadWards($(this).val()); }
         });
-
-        function loadWards(ten_tinh) {
-            const $wardInput = $("#ward");
-            $wardInput.val('').prop('disabled', true);
-            if (ten_tinh) {
-                $.getJSON('/api/get_wards/' + encodeURIComponent(ten_tinh), function(data_wards) {
-                    if (data_wards && data_wards.length > 0) {
-                        allWards = data_wards;
-                        $wardInput.prop('disabled', false);
-                    }
-                });
-            }
-        }
-
-        function setupAutocomplete(inputId, listId, dataGetter, onSelectCallback) {
-            const $input = $(inputId);
-            const $list = $(listId);
-            $input.on('input click focus', function() {
-                const query = removeAccents($(this).val().toLowerCase());
-                const data = dataGetter();
-                const matches = data.filter(item => removeAccents(item.toLowerCase()).includes(query));
-                renderDropdown($list, matches, $input, onSelectCallback);
-            });
-        }
-
-        function renderDropdown($list, items, $input, callback) {
+        $(document).on('click', (e) => { if (!$(e.target).closest('.autocomplete-wrapper').length) $('.custom-dropdown-list').hide(); });
+    });
+    function setupAC(inSel, listSel, getter, onSel) {
+        const $in = $(inSel), $list = $(listSel);
+        $in.on('input click focus', function() {
+            const q = removeAccents($(this).val().toLowerCase());
+            const matches = (getter() || []).filter(x => removeAccents(x.toLowerCase()).includes(q)).slice(0, 60);
             $list.empty();
-            if (items.length === 0) { $list.hide(); return; }
-            items.forEach(item => {
-                const $div = $('<div>').addClass('dropdown-item').text(item);
-                $div.on('click', function() {
-                    $input.val(item);
-                    $list.hide();
-                    if (callback) callback(item);
-                });
-                $list.append($div);
+            if (!matches.length) { $list.hide(); return; }
+            matches.forEach(item => {
+                $('<div>').addClass('dropdown-item').text(item).on('click', () => { $in.val(item); $list.hide(); if (onSel) onSel(item); }).appendTo($list);
             });
             $list.show();
-        }
-
-        function removeAccents(str) {
-            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
-        }
-
-        function combineAddress() {
-            var house = document.getElementById("house_address").value.trim();
-            var ward = $("#ward").val();
-            var province = $("#province").val();
-            if(house || ward || province) {
-                if(!house || !ward || !province) {
-                    alert("Vui lòng nhập đầy đủ thông tin địa chỉ (Số nhà, Phường/Xã, Tỉnh/Thành phố)");
-                    event.preventDefault(); 
-                    return false;
-                }
-                document.getElementById("final_address").value = `${house}, ${ward}, ${province}`;
-            }
-        }
-        let cropper;
-        const logoInput = document.getElementById('logoInput');
-        const imageToCrop = document.getElementById('imageToCrop');
-        const cropModal = new bootstrap.Modal(document.getElementById('cropModal'));
-        logoInput.addEventListener('change', function(e) {
-            const files = e.target.files;
-            if (files && files.length > 0) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    imageToCrop.src = e.target.result;
-                    cropModal.show();
-                    setTimeout(() => {
-                        if (cropper) cropper.destroy();
-                        cropper = new Cropper(imageToCrop, { aspectRatio: 1, viewMode: 1, autoCropArea: 1 });
-                    }, 200);
-                };
-                reader.readAsDataURL(files[0]);
-            }
         });
-        document.getElementById('cropModal').addEventListener('hidden.bs.modal', function () {
-            if (cropper) {
-                cropper.destroy();
-                cropper = null;
-            }
+    }
+    function loadWards(t) {
+        $("#ward").val('').prop('disabled', true); allWards = [];
+        if (t) $.getJSON('/api/get_wards/' + encodeURIComponent(t), (d) => { if (d && d.length) { allWards = d; $("#ward").prop('disabled', false); } });
+    }
+    function combineAddress(ev) {
+        const h = $("#house_address").val().trim(), w = $("#ward").val().trim(), p = $("#province").val().trim();
+        if (h || w || p) {
+            if (!h || !w || !p) { alert("Vui lòng nhập đủ Số nhà, Phường/Xã, Tỉnh/Thành phố"); ev.preventDefault(); return false; }
+            $("#final_address").val(`${h}, ${w}, ${p}`);
+        }
+        return true;
+    }
+    const cropModal = new bootstrap.Modal(document.getElementById('cropModal'));
+    document.getElementById('logoInput').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('imageToCrop').src = ev.target.result;
+                cropModal.show();
+                setTimeout(() => {
+                    if (cropper) cropper.destroy();
+                    cropper = new Cropper(document.getElementById('imageToCrop'), { aspectRatio: 1, viewMode: 1, autoCropArea: 1 });
+                }, 200);
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    });
+    document.getElementById('btnCrop').addEventListener('click', function() {
+        if (!cropper) return;
+        cropper.getCroppedCanvas({ width: 300, height: 300 }).toBlob((blob) => {
+            const dt = new DataTransfer();
+            dt.items.add(new File([blob], "logo_cropped.png", { type: "image/png" }));
+            document.getElementById('logoInput').files = dt.files;
+            document.getElementById('currentLogo').src = URL.createObjectURL(blob);
+            document.getElementById('currentLogo').style.display = 'block';
+            const ph = document.getElementById('placeholderLogo'); if (ph) ph.style.display = 'none';
+            cropModal.hide();
         });
-        document.getElementById('btnCrop').addEventListener('click', function() {
-            if (!cropper) return;
-            cropper.getCroppedCanvas({ width: 300, height: 300 }).toBlob((blob) => {
-                const newFile = new File([blob], "logo_cropped.png", { type: "image/png" });
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(newFile);
-                logoInput.files = dataTransfer.files;
-                document.getElementById('currentLogo').src = URL.createObjectURL(blob);
-                document.getElementById('currentLogo').style.display = 'block';
-                if(document.getElementById('placeholderLogo')) document.getElementById('placeholderLogo').style.display = 'none';
-                cropModal.hide();
-            });
-        });
-    </script>
-</body>
-</html>
+    });
+</script>
+{% endblock %}

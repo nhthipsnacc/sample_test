@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-09 20:31:00",
+  "pspnet_preprocess": "aspect_preserving_square_letterbox_512",
+  "heart_width_method": "largest_component_robust_row_p95",
+  "unified_ctr_thresholds": {
+    "pa_threshold": 0.5,
+    "ap_threshold": 0.55
+  },
+  "montgomery_external_lung_segmentation": {
+    "dataset": "Montgomery County Chest X-ray Set (138 PA images, 0% VinDr overlap)",
+    "evaluated_images": 138,
+    "runtime_sec": 129.0,
+    "non_square_image_ratio": 1.0,
+    "letterbox_aspect_preserving": {
+      "left_lung_dice": {
+        "mean": 0.8243,
+        "std": 0.0362,
+        "ci95_low": 0.818,
+        "ci95_high": 0.8306
+      },
+      "left_lung_iou": {
+        "mean": 0.7027,
+        "std": 0.0518,
+        "ci95_low": 0.6938,
+        "ci95_high": 0.7119
+      },
+      "right_lung_dice": {
+        "mean": 0.9039,
+        "std": 0.0298,
+        "ci95_low": 0.8986,
+        "ci95_high": 0.9088
+      },
+      "right_lung_iou": {
+        "mean": 0.8259,
+        "std": 0.0474,
+        "ci95_low": 0.8175,
+        "ci95_high": 0.8338
+      },
+      "combined_lung_dice": {
+        "mean": 0.8663,
+        "std": 0.0235,
+        "ci95_low": 0.8624,
+        "ci95_high": 0.8703
+      },
+      "combined_lung_iou": {
+        "mean": 0.7649,
+        "std": 0.0363,
+        "ci95_low": 0.7589,
+        "ci95_high": 0.771
+      }
+    },
+    "ctr_summary": {
+      "valid_count": 137,
+      "valid_rate": 0.9928,
+      "mean": 0.424,
+      "std": 0.0524,
+      "median": 0.421,
+      "pct_above_pa_threshold": 0.0876
+    },
+    "legacy_direct_stretch_ablation": {
+      "combined_lung_dice": {
+        "mean": 0.8706,
+        "std": 0.0237,
+        "ci95_low": 0.8666,
+        "ci95_high": 0.8746
+      },
+      "combined_lung_iou": {
+        "mean": 0.7716,
+        "std": 0.0367,
+        "ci95_low": 0.7654,
+        "ci95_high": 0.7778
+      },
+      "delta_dice_letterbox_minus_stretch": -0.0043,
+      "delta_iou_letterbox_minus_stretch": -0.0067
+    }
+  },
+  "vindr_ctr_cardiomegaly_consistency": {
+    "dataset": "VinDr Dev/Diagnostic Subset (data/val_subset, demo_cases excluded=6, merged GT IoU>=0.50)",
+    "total_images_checked": 194,
+    "valid_ctr_images": 192,
+    "invalid_ctr_images": 2,
+    "ctr_valid_rate": 0.9897,
+    "runtime_sec": 82.0,
+    "unified_thresholds": {
+      "pa_threshold": 0.5,
+      "ap_threshold": 0.55
+    },
+    "cardiomegaly_positive_count": 71,
+    "cardiomegaly_negative_count": 121,
+    "ctr_cardiomegaly_pos_mean": 0.5153,
+    "ctr_cardiomegaly_pos_std": 0.0422,
+    "ctr_cardiomegaly_neg_mean": 0.4558,
+    "ctr_cardiomegaly_neg_std": 0.053,
+    "mann_whitney_u_pvalue": 1.821e-15,
+    "ctr_auroc_for_cardiomegaly": {
+      "auroc": 0.8404,
+      "ci95_low": 0.7823,
+      "ci95_high": 0.8913
+    },
+    "consistency_at_pa_threshold": {
+      "threshold": 0.5,
+      "accuracy": 0.7604,
+      "sensitivity": 0.5915,
+      "specificity": 0.8595,
+      "ppv": 0.7119,
+      "npv": 0.782,
+      "f1": 0.6462,
+      "cohen_kappa": 0.4674,
+      "tp": 42,
+      "fp": 17,
+      "tn": 104,
+      "fn": 29
+    }
+  }
+}

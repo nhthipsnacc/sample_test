@@ -1,0 +1,87 @@
+active_version: v2.0-hybrid-ensemble
+updated_at: '2026-12-08'
+calibration_status: calibrated_dev_merged_gt (97 cal / 97 test, demo excluded)
+models:
+  rtdetr_l:
+    display_name: RT-DETR-L
+    family: transformer
+    wrapper: RTDETR
+    path: model/best1.pt
+    imgsz: 1024
+    enabled: true
+    temperature: 0.4096
+    default_weight: 0.9
+    class_weights:
+      0: 0.992
+      1: 1.025
+      2: 0.977
+      3: 0.925
+      4: 1.007
+      5: 1.079
+      6: 1.204
+      7: 0.6
+      8: 1.25
+    train_metrics:
+      precision: 0.4519
+      recall: 0.3938
+      mAP50: 0.3794
+      mAP50_95: 0.2034
+  yolov8m:
+    display_name: YOLOv8m
+    family: cnn
+    wrapper: YOLO
+    path: model/best2.pt
+    imgsz: 1024
+    enabled: true
+    is_fast_model: true
+    temperature: 1.1104
+    default_weight: 1.15
+    class_weights:
+      0: 1.007
+      1: 1.018
+      2: 1.22
+      3: 0.975
+      4: 1.024
+      5: 0.879
+      6: 1.033
+      7: 1.064
+      8: 0.988
+    train_metrics:
+      precision: 0.5129
+      recall: 0.4298
+      mAP50: 0.4346
+      mAP50_95: 0.206
+  yolo11m:
+    display_name: YOLO11m
+    family: cnn
+    wrapper: YOLO
+    path: model/best3.pt
+    imgsz: 1024
+    enabled: true
+    temperature: 1.2286
+    default_weight: 1.05
+    class_weights:
+      0: 1.002
+      1: 0.956
+      2: 0.803
+      3: 1.1
+      4: 0.969
+      5: 1.042
+      6: 0.763
+      7: 1.392
+      8: 0.762
+    train_metrics:
+      precision: 0.4208
+      recall: 0.4635
+      mAP50: 0.4156
+      mAP50_95: 0.1973
+per_class_thresholds:
+  0: 0.3
+  1: 0.3
+  2: 0.25
+  3: 0.28
+  4: 0.22
+  5: 0.25
+  6: 0.3
+  7: 0.2
+  8: 0.28

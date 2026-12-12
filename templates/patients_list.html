@@ -1,325 +1,136 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danh sách bệnh nhân - AI Medical</title>
-    <link rel="icon" href="{{ url_for('static', filename='images/icontab.png') }}" type="image/x-icon">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/nunito.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
-    <style>
-        :root {
-            --primary: #0d6efd;      
-            --primary-dark: #0a58ca;
-            --success: #198754;
-            --danger: #dc3545;
-            --bg-body: #f3f4f6;      
-            --bg-card: #ffffff;
-            --text-main: #212529;
-            --text-muted: #6c757d;
-            --border-color: #e5e7eb;
-            --sidebar-width: 280px; /* Kích thước chuẩn từ file dashboard */
-            --card-radius: 20px;
-        }
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            overflow-x: hidden;
-        }
-        .sidebar {
-            width: var(--sidebar-width);
-            height: 100vh;
-            position: fixed;
-            top: 0; left: 0;
-            background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
-            color: white;
-            padding: 25px;
-            z-index: 1000;
-            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
-            display: flex; flex-direction: column;
-        }
-        .brand-logo { 
-            font-size: 1.5rem; font-weight: 800; color: #60a5fa; 
-            display: flex; align-items: center; margin-bottom: 50px; padding-left: 10px; 
-        }
-        .nav-link { 
-            color: #9ca3af; /* Màu chữ xám nhạt */
-            padding: 15px 20px; border-radius: 12px; margin-bottom: 8px; 
-            text-decoration: none; display: flex; align-items: center; 
-            font-weight: 700; transition: 0.3s; 
-        }
-        .nav-link:hover, .nav-link.active { 
-            background-color: rgba(255, 255, 255, 0.1);
-            color: white; 
-            transform: translateX(5px); 
-        }
-        .nav-link i { margin-right: 15px; font-size: 1.2rem; width: 25px; text-align: center; }
-        .user-profile { 
-            background: rgba(255, 255, 255, 0.05); /* Nền mờ */
-            border-radius: 16px; padding: 15px; 
-            display: flex; align-items: center; margin-top: auto; 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-        }
-        .main-content { margin-left: var(--sidebar-width); padding: 40px; }
-        .table-card {
-            background: var(--bg-card);
-            border-radius: var(--card-radius);
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-        .table { margin-bottom: 0; vertical-align: middle; }
-        .table thead th {
-            background-color: transparent;
-            border-bottom: 2px solid var(--border-color);
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            padding: 15px 10px;
-        }
-        .table tbody tr {
-            transition: all 0.2s ease;
-            border-bottom: 1px solid #f8fafc;
-        }
-        .table tbody tr:last-child { border-bottom: none; }
-        .table tbody tr:hover { background-color: #f8fafc; }
-        .table td {
-            padding: 20px 10px;
-            color: var(--text-main);
-            font-weight: 600;
-            border: none;
-        }
-        .patient-avatar {
-            width: 45px; height: 45px;
-            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
-            color: var(--primary);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 1.1rem;
-            margin-right: 15px;
-            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.1);
-        }
-        .patient-id {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-family: monospace;
-            margin-top: 4px;
-            display: inline-block;
-        }
-        .status-badge {
-            padding: 6px 12px;
-            border-radius: 30px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-        }
-        .status-warning { background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
-        .status-safe { background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
-        .status-dot { width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; }
-        .bg-orange { background-color: #ea580c; }
-        .bg-green { background-color: #16a34a; }
-        .btn-view {
-            width: 35px; height: 35px;
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--text-muted);
-            background: #f1f5f9;
-            transition: 0.2s;
-            text-decoration: none;
-        }
-        .btn-view:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
-        }
-        .page-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
-        }
-    </style>
-</head>
-<body>
-    <nav class="sidebar d-flex flex-column">
-        <div class="brand-logo">
-            <i class="fas fa-robot me-3"></i> AI Medical
-        </div>
-        <div class="nav flex-column flex-grow-1">
-            <a href="{{ url_for('dashboard') }}" class="nav-link">
-                <i class="fas fa-chart-pie"></i> Tổng quan
-            </a>
-            <a href="{{ url_for('patients_list') }}" class="nav-link active">
-                <i class="fas fa-list-ul"></i> Danh sách bệnh nhân
-            </a>
-            <a href="{{ url_for('settings') }}" class="nav-link">
-                <i class="fas fa-cog"></i> Cài đặt
-            </a>
-        </div>
-        <div class="user-profile mt-4">
-            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; font-size: 1.1rem;">
-                <i class="fas fa-user-md"></i>
-            </div>
-            <div class="ms-3 overflow-hidden">
-                <div class="fw-bold text-white text-truncate">BS. {{ name }}</div>
-                <a href="{{ url_for('logout') }}" class="text-danger small text-decoration-none fw-bold" style="font-size: 0.8rem;">
-                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
-                </a>
-            </div>
-        </div>
-    </nav>
-    <div class="main-content">
-        <div class="page-header">
-            <div>
-                {% if filter_type == 'warning' %}
-                    <h3 class="fw-bold text-danger mb-1">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Cảnh báo Nguy hiểm
-                    </h3>
-                    <p class="text-muted mb-0">Danh sách các ca bệnh có kết quả bất thường</p>
-                {% else %}
-                    <h3 class="fw-bold text-dark mb-1">Danh sách bệnh nhân</h3>
-                    <p class="text-muted mb-0">Quản lý hồ sơ và lịch sử chẩn đoán</p>
-                {% endif %}
-            </div>
-            {% if filter_type == 'warning' %}
-                <a href="{{ url_for('patients_list') }}" class="btn btn-outline-secondary fw-bold rounded-pill px-4 shadow-sm border-2">
-                    <i class="fas fa-arrow-left me-2"></i> Xem tất cả
-                </a>
-            {% endif %}
-        </div>
-        <div class="d-flex mb-4 gap-2">
-            <a href="{{ url_for('patients_list') }}" 
-            class="btn {% if not filter_type %}btn-primary{% else %}btn-outline-primary{% endif %} fw-bold rounded-pill px-4">
-                <i class="fas fa-users me-2"></i>Tất cả bệnh nhân
-            </a>
-            <a href="{{ url_for('patients_list', filter='warning') }}" 
-            class="btn {% if filter_type == 'warning' %}btn-danger{% else %}btn-outline-danger{% endif %} fw-bold rounded-pill px-4">
-                <i class="fas fa-exclamation-triangle me-2"></i>Ca cảnh báo
-            </a>
-        </div>
-        <div class="bg-white p-3 rounded-4 shadow-sm border mb-4 d-flex align-items-center">
-            <i class="fas fa-search text-muted fs-5 ms-2 me-3"></i>
-            <input type="text" id="searchInput" class="form-control border-0 shadow-none bg-transparent fw-bold" 
-                   placeholder="Nhập mã bệnh nhân để tìm kiếm..." 
-                   onkeyup="filterTable()" 
-                   style="font-size: 1rem;">
-        </div>
-        <div class="table-card">
-            {% if patients|length > 0 %}
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Hồ sơ bệnh nhân</th>
-                                <th>Thông tin cá nhân</th>
-                                <th>Địa chỉ</th>
-                                <th>Thời gian khám</th>
-                                <th>Trạng thái AI</th>
-                                <th class="text-end">Chi tiết</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for p in patients %}
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="patient-avatar">{{ p.name[0] | upper }}</div>
-                                        <div>
-                                            <div class="fw-bold text-dark">{{ p.name }}</div>
-                                            <div class="patient-id">{{ p.unique_id }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    {% if p.visits %}
-                                        {% set latest = p.visits|sort(attribute='visit_date', reverse=True)|first %}
-                                        
-                                        <div class="fw-bold text-dark">{{ latest.visit_date.strftime('%H:%M') }}</div>
-                                        <div class="small text-muted">{{ latest.visit_date.strftime('%d/%m/%Y') }}</div>
-                                        
-                                        {% else %}
-                                        <div class="fw-bold text-dark">{{ p.created_at.strftime('%H:%M') }}</div>
-                                        <div class="small text-muted">{{ p.created_at.strftime('%d/%m/%Y') }}</div>
-                                    {% endif %}
-                                </td>
-                                <td style="max-width: 250px;">
-                                    <div class="text-truncate text-muted small fw-bold" title="{{ p.address }}">
-                                        <i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ p.address }}
-                                    </div>
-                                </td>
-                                <td>
-                                    {% if p.visits %}
-                                        {% set latest = p.visits|sort(attribute='visit_date', reverse=True)|first %}
-                                        <div class="fw-bold text-dark">{{ latest.visit_date.strftime('%H:%M') }}</div>
-                                        <div class="small text-muted">{{ latest.visit_date.strftime('%d/%m/%Y') }}</div>
-                                    {% else %}
-                                        <div class="fw-bold text-dark">{{ p.created_at.strftime('%H:%M') }}</div>
-                                        <div class="small text-muted">{{ p.created_at.strftime('%d/%m/%Y') }}</div>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% set ns = namespace(is_danger=false) %}
-                                    {% for r in p.results %}
-                                        {% if r.is_warning %}{% set ns.is_danger = true %}{% endif %}
-                                    {% endfor %}
+{% extends "base.html" %}
+{% block title %}Danh sách bệnh nhân & Triage - AI Medical{% endblock %}
 
-                                    {% if ns.is_danger %}
-                                        <span class="status-badge status-warning">
-                                            <div class="status-dot bg-orange"></div> Cảnh báo
-                                        </span>
-                                    {% else %}
-                                        <span class="status-badge status-safe">
-                                            <div class="status-dot bg-green"></div> Bình thường
-                                        </span>
-                                    {% endif %}
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ url_for('patient_detail', patient_id=p.id) }}" class="btn-view ms-auto" title="Xem chi tiết">
-                                        <i class="fas fa-chevron-right"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% else %}
-                <div class="text-center py-5">
-                    <div class="mb-3 opacity-25">
-                        <i class="fas fa-folder-open fa-4x text-secondary"></i>
-                    </div>
-                    <h5 class="fw-bold text-secondary">Không tìm thấy dữ liệu</h5>
-                    <p class="text-muted small">Chưa có hồ sơ nào trong danh sách này.</p>
-                </div>
-            {% endif %}
-        </div>
+{% block page_css %}
+<style>
+    .table-card { background: white; border-radius: 18px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.04); border: 1px solid var(--border-color); }
+    .patient-avatar { width: 42px; height: 42px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1d4ed8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; margin-right: 12px; flex-shrink: 0; }
+    .patient-id { font-size: 0.74rem; color: #64748b; background: #f1f5f9; padding: 2px 7px; border-radius: 6px; font-family: monospace; display: inline-block; }
+    .triage-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1">Danh sách Bệnh nhân & Phân tầng Ưu tiên (Triage)</h3>
+        <p class="text-muted small mb-0">Ca khẩn cấp (Tràn khí, Tràn dịch, triệu chứng nặng) tự động xếp ưu tiên lên đầu.</p>
     </div>
-    <script>
-        function filterTable() {
-            var input = document.getElementById("searchInput");
-            var filter = input.value.toUpperCase();
-            var table = document.querySelector(".table");
-            var tr = table.getElementsByTagName("tr");
-            for (var i = 1; i < tr.length; i++) {
-                var td = tr[i].querySelector(".patient-id");
-                if (td) {
-                    var txtValue = td.textContent || td.innerText;
-                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }       
-            }
-        }
-    </script>
-    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
-</body>
-</html>
+    <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('patients_list', filter=filter_type, sort='triage') }}" class="btn btn-{{ 'primary' if sort_by == 'triage' else 'outline-primary' }} fw-bold">
+            <i class="fas fa-sort-amount-down me-1"></i>Ưu tiên Triage
+        </a>
+        <a href="{{ url_for('patients_list', filter=filter_type, sort='recent') }}" class="btn btn-{{ 'primary' if sort_by == 'recent' else 'outline-primary' }} fw-bold">
+            <i class="fas fa-clock me-1"></i>Mới khám nhất
+        </a>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ url_for('patients_list', sort=sort_by) }}" class="btn btn-sm {{ 'btn-primary' if not filter_type else 'btn-outline-primary' }} rounded-pill px-3 fw-bold">
+        <i class="fas fa-users me-1"></i>Tất cả
+    </a>
+    <a href="{{ url_for('patients_list', filter='urgent', sort=sort_by) }}" class="btn btn-sm {{ 'btn-danger' if filter_type == 'urgent' else 'btn-outline-danger' }} rounded-pill px-3 fw-bold">
+        <i class="fas fa-ambulance me-1"></i>Khẩn cấp (Mức 3)
+    </a>
+    <a href="{{ url_for('patients_list', filter='warning', sort=sort_by) }}" class="btn btn-sm {{ 'btn-warning text-dark' if filter_type == 'warning' else 'btn-outline-warning text-dark' }} rounded-pill px-3 fw-bold">
+        <i class="fas fa-exclamation-triangle me-1"></i>Cần theo dõi (Mức 2-3)
+    </a>
+    <a href="{{ url_for('patients_list', filter='high_uncertainty', sort=sort_by) }}" class="btn btn-sm {{ 'btn-dark' if filter_type == 'high_uncertainty' else 'btn-outline-dark' }} rounded-pill px-3 fw-bold">
+        <i class="fas fa-question-circle me-1"></i>Bất định cao (Cần BS xem kỹ)
+    </a>
+</div>
+
+<div class="bg-white p-2 px-3 rounded-4 shadow-sm border mb-3 d-flex align-items-center">
+    <i class="fas fa-search text-muted me-3"></i>
+    <input type="text" id="searchInput" class="form-control border-0 shadow-none bg-transparent fw-bold" placeholder="Tìm theo tên bệnh nhân hoặc mã hồ sơ..." onkeyup="filterTable()">
+</div>
+
+<div class="table-card">
+    {% if patients|length > 0 %}
+    <div class="table-responsive">
+        <table class="table align-middle mb-0" id="patientsTable">
+            <thead class="small text-uppercase text-muted">
+                <tr>
+                    <th>Hồ sơ bệnh nhân</th>
+                    <th>Thông tin cá nhân</th>
+                    <th>Địa chỉ</th>
+                    <th>Khám gần nhất</th>
+                    <th>Phân tầng Triage (AI + Lâm sàng)</th>
+                    <th class="text-end">Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                {% set lv = p.latest_visit %}
+                {% set tlevel = p.latest_triage_level %}
+                {% set tmeta = triage_labels.get(tlevel, triage_labels[0]) %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="patient-avatar">{{ p.name[0]|upper if p.name else 'B' }}</div>
+                            <div>
+                                <div class="fw-bold text-dark patient-name">{{ p.name }}</div>
+                                <div class="patient-id">{{ p.unique_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-dark small">{{ p.gender }} • {{ p.age }} tuổi</div>
+                        <div class="text-muted" style="font-size:0.78rem;"><i class="fas fa-birthday-cake me-1"></i>{{ p.dob or '---' }}</div>
+                    </td>
+                    <td style="max-width: 230px;">
+                        <div class="text-truncate text-muted small fw-semibold" title="{{ p.address }}">{{ p.address or 'Chưa cập nhật' }}</div>
+                    </td>
+                    <td>
+                        {% if lv %}
+                            <div class="fw-bold text-dark small">{{ lv.visit_date.strftime('%H:%M - %d/%m/%Y') }}</div>
+                            <div class="text-muted" style="font-size:0.76rem;">{{ p.visits|length }} lượt khám • {{ lv.results|length }} phim</div>
+                        {% else %}
+                            <div class="text-muted small">{{ p.created_at.strftime('%d/%m/%Y') }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ tmeta.badge }} rounded-pill px-3 py-2">
+                            <span class="triage-dot bg-white"></span>{{ tmeta.label }}
+                            {% if p.latest_triage_score > 0 %}({{ p.latest_triage_score|round(0)|int }}đ){% endif %}
+                        </span>
+                        {% if lv and lv.results %}
+                            {% set has_high_unc = lv.results|selectattr('uncertainty_level', 'equalto', 'High')|list|length > 0 %}
+                            {% if has_high_unc %}
+                                <div class="mt-1"><span class="badge bg-dark" style="font-size:0.7rem;"><i class="fas fa-eye me-1"></i>Bất định cao — Cần xem XAI</span></div>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('patient_detail', patient_id=p.id) }}" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3">
+                            Xem hồ sơ <i class="fas fa-chevron-right ms-1"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-folder-open fa-3x opacity-25 mb-2"></i>
+        <h6 class="fw-bold">Chưa có bệnh nhân nào trong bộ lọc này</h6>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterTable() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const rows = document.querySelectorAll("#patientsTable tbody tr");
+        rows.forEach((tr) => {
+            const nameTxt = (tr.querySelector(".patient-name")?.textContent || "").toLowerCase();
+            const idTxt = (tr.querySelector(".patient-id")?.textContent || "").toLowerCase();
+            tr.style.display = (nameTxt.includes(q) || idTxt.includes(q)) ? "" : "none";
+        });
+    }
+</script>
+{% endblock %}

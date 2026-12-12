@@ -1,0 +1,140 @@
+<!-- Interactive Medical Image Viewer Modal (Offline HTML5 Canvas + XAI + CTR + Human-in-the-Loop) -->
+<div class="modal fade" id="medicalViewerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary py-2 px-3 bg-black">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fas fa-x-ray text-info fs-4"></i>
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0" id="mvTitle">Medical Image Viewer</h6>
+                        <small class="text-secondary">Cuộn chuột để Zoom • Kéo thả để Pan • Quy ước X-quang: Trái màn hình = Phổi Phải</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-info text-dark" id="mvZoomVal">100%</span>
+                    <button type="button" class="btn btn-sm btn-outline-light" id="mvBtnZoomOut" title="Thu nhỏ"><i class="fas fa-search-minus"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-light" id="mvBtnZoomIn" title="Phóng to"><i class="fas fa-search-plus"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="mvBtnInvert" title="Đảo màu âm bản"><i class="fas fa-adjust me-1"></i>Âm bản</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary text-white" id="mvBtnReset"><i class="fas fa-undo me-1"></i>Reset</button>
+                    <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+
+            <div class="modal-body p-0 d-flex" style="height: calc(100vh - 58px); overflow: hidden;">
+                <!-- Vùng Canvas chính -->
+                <div class="flex-grow-1 d-flex flex-column bg-black position-relative" style="min-width: 0;">
+                    <!-- Thanh công cụ ảnh nền & đo đạc -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-bottom border-secondary bg-dark">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-info active" data-mv-base="original">Ảnh gốc</button>
+                            <button type="button" class="btn btn-outline-info" data-mv-base="clahe">CLAHE</button>
+                            <button type="button" class="btn btn-outline-info" data-mv-base="consensus">Bản đồ đồng thuận</button>
+                        </div>
+
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-light active" data-mv-tool="pan"><i class="fas fa-hand-paper me-1"></i>Di chuyển</button>
+                            <button type="button" class="btn btn-outline-warning" data-mv-tool="ruler"><i class="fas fa-ruler me-1"></i>Thước đo (mm)</button>
+                            <button type="button" class="btn btn-outline-danger" data-mv-tool="draw_box"><i class="fas fa-vector-square me-1"></i>Khoanh vùng bỏ sót</button>
+                        </div>
+
+                        <div id="mvCssFilterControls" class="d-flex align-items-center gap-2 small">
+                            <span class="badge bg-secondary" id="mvFilterModeBadge" title="Chỉ điều chỉnh độ sáng/tương phản hiển thị cho ảnh 8-bit PNG/JPG">8-bit Display</span>
+                            <label class="d-flex align-items-center gap-1 mb-0" title="Độ sáng hiển thị (CSS 8-bit)">
+                                <i class="fas fa-sun text-warning"></i>
+                                <input type="range" id="mvBright" min="40" max="200" value="100" style="width: 70px;">
+                            </label>
+                            <label class="d-flex align-items-center gap-1 mb-0" title="Độ tương phản hiển thị (CSS 8-bit)">
+                                <i class="fas fa-circle-half-stroke text-info"></i>
+                                <input type="range" id="mvContrast" min="40" max="220" value="100" style="width: 70px;">
+                            </label>
+                            <label class="d-flex align-items-center gap-1 mb-0" title="Độ mờ lớp XAI Heatmap">
+                                <span class="text-danger fw-bold">XAI</span>
+                                <input type="range" id="mvXaiOpacity" min="10" max="90" value="50" style="width: 65px;">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Thanh DICOM 12/16-bit Window Center / Window Width thực (chỉ hiện với file .dcm/.dicom) -->
+                    <div id="mvDicomWindowBar" class="d-none d-flex flex-wrap align-items-center gap-2 px-3 py-1 bg-black border-bottom border-secondary small">
+                        <span class="badge bg-success"><i class="fas fa-sliders-h me-1"></i>DICOM 12/16-bit WW/WL Thực</span>
+                        <label class="d-flex align-items-center gap-1 mb-0 text-light">
+                            <span>WC:</span>
+                            <input type="range" id="mvDicomWc" min="0" max="4096" step="16" value="2048" style="width: 95px;">
+                            <span id="mvDicomWcVal" class="font-monospace text-info" style="min-width:38px;">2048</span>
+                        </label>
+                        <label class="d-flex align-items-center gap-1 mb-0 text-light">
+                            <span>WW:</span>
+                            <input type="range" id="mvDicomWw" min="64" max="8192" step="32" value="4096" style="width: 95px;">
+                            <span id="mvDicomWwVal" class="font-monospace text-info" style="min-width:38px;">4096</span>
+                        </label>
+                        <div class="btn-group btn-group-xs">
+                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" id="mvPresetDicomDefault">Mặc định</button>
+                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" id="mvPresetLung">Phổi</button>
+                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" id="mvPresetMediastinum">Trung thất</button>
+                        </div>
+                    </div>
+
+                    <!-- Thanh bật/tắt Layer đa kiến trúc -->
+                    <div class="d-flex flex-wrap align-items-center gap-3 px-3 py-1 bg-dark border-bottom border-secondary small">
+                        <span class="text-secondary fw-bold">Layers:</span>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="ensemble" checked> <span class="text-danger fw-bold">Ensemble (WBF)</span></label>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="ctr" checked> <span class="text-info fw-bold">Thước CTR</span></label>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="rtdetr_l"> <span style="color:#c084fc;">RT-DETR-L</span></label>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="yolov8m"> <span style="color:#38bdf8;">YOLOv8m</span></label>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="yolo11m"> <span style="color:#34d399;">YOLO11m</span></label>
+                        <label class="form-check-label d-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-mv-layer="feedback" checked> <span style="color:#f472b6;">BS bổ sung</span></label>
+                    </div>
+
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center overflow-hidden p-2">
+                        <canvas id="mvCanvas" width="1100" height="820" style="max-width: 100%; max-height: 100%; cursor: grab; border-radius: 8px;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Thanh phân tích & XAI bên phải -->
+                <div class="bg-light text-dark p-3 d-flex flex-column" style="width: 390px; overflow-y: auto; border-left: 1px solid #334155;">
+                    <div id="mvToast" class="alert alert-success py-2 px-3 small fw-bold d-none"></div>
+                    <div id="mvMetaBox"></div>
+
+                    <!-- Điều khiển XAI đa tầng -->
+                    <div class="border rounded-3 p-2 mb-3 bg-white shadow-sm">
+                        <div class="fw-bold small mb-2 text-primary"><i class="fas fa-brain me-1"></i>Giải thích AI (Grad-CAM / HiResCAM & Hybrid XAI)</div>
+                        <div id="mvXaiStatus" class="mb-2"></div>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-danger fw-bold" id="mvBtnGenXai">
+                                <i class="fas fa-fire me-1"></i>Sinh Grad-CAM & XAI (GPU)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger fw-bold" id="mvBtnShowGradCam" disabled>Grad-CAM (Gradient)</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="mvBtnShowHybridXai" disabled>Hybrid XAI</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="mvBtnClearXai">Ẩn</button>
+                        </div>
+                        <div id="mvPerModelXaiBar" class="d-flex align-items-center gap-1 flex-wrap mt-2 pt-2 border-top d-none">
+                            <span class="small text-muted fw-bold me-1">Theo mô hình:</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" data-mv-model-xai="rtdetr_l" disabled>RT-DETR-L</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" data-mv-model-xai="yolov8m" disabled>YOLOv8m</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" data-mv-model-xai="yolo11m" disabled>YOLO11m</button>
+                        </div>
+                    </div>
+
+                    <!-- Form lưu vùng tổn thương bỏ sót sau khi bác sĩ khoanh -->
+                    <div id="mvMissedForm" class="border border-danger rounded-3 p-2 mb-3 bg-white d-none">
+                        <div class="fw-bold small text-danger mb-2"><i class="fas fa-plus-circle me-1"></i>Lưu tổn thương AI bỏ sót (Active Learning)</div>
+                        <select id="mvMissedClass" class="form-select form-select-sm mb-2">
+                            {% for cid, cinfo in classes_meta.items() %}
+                                <option value="{{ cid }}">{{ cinfo.name_vi }} ({{ cinfo.name }})</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" id="mvMissedNote" class="form-control form-control-sm mb-2" placeholder="Ghi chú lâm sàng (tùy chọn)...">
+                        <button type="button" class="btn btn-sm btn-danger w-100 fw-bold" id="mvBtnSaveMissed">Lưu phản hồi bổ sung</button>
+                    </div>
+
+                    <div class="fw-bold small text-uppercase text-muted mb-2">Danh sách tổn thương & Phản hồi Bác sĩ</div>
+                    <div id="mvFindingsList" class="mb-3"></div>
+
+                    <div class="fw-bold small text-uppercase text-muted mb-1">Giải thích lâm sàng có cấu trúc</div>
+                    <pre id="mvNarrative" class="bg-white border rounded-3 p-2 small mb-0" style="white-space: pre-wrap; font-family: 'Nunito', sans-serif; font-size: 0.8rem; line-height: 1.45;"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,26 @@
+# Python / venv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environment & local DB
+.env
+instance/*.db
+instance/*.db-journal
+
+# Runtime user files & large downloaded datasets
+storage/
+static/uploads/
+static/results/
+static/xai/
+data/val_subset/
+data/external/
+data/evaluation/cache/
+*.log
+
+# Large model weights (manage via Git LFS or external release)
+# model/*.pt
+

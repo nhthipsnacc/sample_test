@@ -1,0 +1,152 @@
+# Cấu hình trung tâm hệ thống AI Medical (KHKT 2025)
+app:
+  host: "127.0.0.1"
+  port: 5001
+  debug: false
+  # Mặc định an toàn (false) cho môi trường triển khai thực tế.
+  # Để bật chế độ vào nhanh hội trường offline (kiosk demo), đặt true tại đây hoặc chạy với biến môi trường OFFLINE_DEMO_AUTH=1.
+  offline_demo_auth: false
+  max_upload_mb: 100
+  max_files_per_visit: 5
+
+hardware:
+  # Tối ưu cho NVIDIA RTX A1000 Laptop 4GB VRAM + 16GB RAM
+  prefer_cuda: true
+  use_fp16: true
+  # Chiến lược VRAM: "auto" (giữ GPU nếu peak < max_vram_mb, ngược lại swap RAM<->VRAM)
+  vram_strategy: "sequential_swap"
+  max_vram_mb: 3000
+  xai_on_demand: true
+
+preprocessing:
+  target_size: 1024
+  clahe_clip_limit: 2.0
+  clahe_tile_grid: [8, 8]
+  letterbox_fill: 114
+  # Cổng kiểm tra chất lượng đầu vào (Input QC)
+  qc:
+    min_mean_intensity: 15.0
+    max_mean_intensity: 240.0
+    min_std_intensity: 18.0
+    min_laplacian_var: 15.0
+    min_aspect_ratio: 0.55
+    max_aspect_ratio: 1.85
+    min_resolution: 256
+
+classes:
+  0:
+    name: "Aortic enlargement"
+    name_vi: "Giãn cung động mạch chủ"
+    severity: 1
+    severity_label: "Lưu ý lâm sàng"
+    default_threshold: 0.30
+    clinical_note: "Theo dõi kích thước động mạch chủ ngực, đánh giá yếu tố nguy cơ tăng huyết áp."
+  1:
+    name: "Cardiomegaly"
+    name_vi: "Bóng tim to"
+    severity: 2
+    severity_label: "Cần theo dõi chuyên sâu"
+    default_threshold: 0.30
+    clinical_note: "Đối chiếu chỉ số tim-ngực (CTR > 0.50 trên phim PA), cân nhắc siêu âm tim."
+  2:
+    name: "ILD"
+    name_vi: "Bệnh phổi mô kẽ (ILD)"
+    severity: 2
+    severity_label: "Cần theo dõi chuyên sâu"
+    default_threshold: 0.25
+    clinical_note: "Tổn thương lưới/nốt mô kẽ lan tỏa; cân nhắc HRCT ngực độ phân giải cao."
+  3:
+    name: "Lung Opacity"
+    name_vi: "Đám mờ phổi"
+    severity: 1
+    severity_label: "Lưu ý lâm sàng"
+    default_threshold: 0.28
+    clinical_note: "Cần kết hợp triệu chứng sốt/ho để phân biệt viêm phổi, phù phổi hoặc xẹp phổi."
+  4:
+    name: "Nodule/Mass"
+    name_vi: "Nốt / Khối u phổi"
+    severity: 2
+    severity_label: "Cần theo dõi chuyên sâu"
+    default_threshold: 0.22
+    clinical_note: "Ưu tiên độ nhạy cao; khuyến nghị đo kích thước và chụp CT ngực có cản quang đánh giá."
+  5:
+    name: "Pleural effusion"
+    name_vi: "Tràn dịch màng phổi"
+    severity: 3
+    severity_label: "Khẩn cấp / Ưu tiên cao"
+    default_threshold: 0.25
+    clinical_note: "Đánh giá mức độ tràn dịch (tù góc sườn hoành đến tràn dịch lượng lớn), siêu âm màng phổi."
+  6:
+    name: "Pleural thickening"
+    name_vi: "Dày dính màng phổi"
+    severity: 1
+    severity_label: "Lưu ý lâm sàng"
+    default_threshold: 0.30
+    clinical_note: "Thường liên quan di chứng viêm màng phổi hoặc lao cũ; theo dõi đối chiếu phim cũ."
+  7:
+    name: "Pneumothorax"
+    name_vi: "Tràn khí màng phổi"
+    severity: 3
+    severity_label: "Khẩn cấp / Ưu tiên cao"
+    default_threshold: 0.20
+    clinical_note: "CẢNH BÁO KHẨN: Nguy cơ suy hô hấp/tràn khí áp lực — cần bác sĩ xử trí ngay."
+  8:
+    name: "Pulmonary fibrosis"
+    name_vi: "Xơ phổi"
+    severity: 2
+    severity_label: "Cần theo dõi chuyên sâu"
+    default_threshold: 0.28
+    clinical_note: "Tổn thương dải xơ/co kéo nhu mô phổi; đánh giá chức năng hô hấp và tiền sử lao/bệnh nghề nghiệp."
+
+ensemble:
+  iou_thr: 0.45
+  skip_box_thr: 0.12
+  # Lọc dương tính giả trên ca bình thường (No finding):
+  # Nếu chỉ 1/3 model phát hiện thì cần confidence cao hơn ngưỡng riêng + single_model_boost
+  single_model_conf_boost: 0.12
+  # Ngưỡng bảo vệ riêng cho lớp khẩn cấp (Pneumothorax, Nodule/Mass): không boost quá mạnh để giữ recall
+  high_recall_classes: [4, 5, 7]
+  high_recall_single_boost: 0.05
+  # Khóa cứng false để không lật ngang giải phẫu phim X-quang ngực (tim/cung ĐMC/vòm hoành)
+  tta_hflip: false
+
+# Ngưỡng chuẩn hóa thống nhất cho Chỉ số Tim-Ngực (Cardiothoracic Ratio - CTR)
+ctr:
+  pa_threshold: 0.50
+  ap_threshold: 0.55
+
+# Danh sách triệu chứng chuẩn hóa (Symptom Chips) kết hợp Triage đa phương thức
+symptom_chips:
+  - id: "sudden_chest_pain"
+    label: "Đau ngực đột ngột"
+    boost_classes: [7, 0, 5]
+    urgency_weight: 25
+  - id: "dyspnea"
+    label: "Khó thở"
+    boost_classes: [7, 5, 1, 2, 3]
+    urgency_weight: 25
+  - id: "hemoptysis"
+    label: "Ho ra máu"
+    boost_classes: [4, 3, 8]
+    urgency_weight: 30
+  - id: "chronic_cough"
+    label: "Ho kéo dài > 2 tuần"
+    boost_classes: [4, 2, 8, 3]
+    urgency_weight: 15
+  - id: "fever"
+    label: "Sốt"
+    boost_classes: [3, 5]
+    urgency_weight: 10
+  - id: "weight_loss"
+    label: "Sụt cân không rõ nguyên nhân"
+    boost_classes: [4, 8]
+    urgency_weight: 20
+  - id: "smoking"
+    label: "Tiền sử hút thuốc lâu năm"
+    boost_classes: [4, 2, 8]
+    urgency_weight: 10
+  - id: "hypertension"
+    label: "Tăng huyết áp / Bệnh tim mạch"
+    boost_classes: [0, 1]
+    urgency_weight: 10
+
