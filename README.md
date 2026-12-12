@@ -67,7 +67,7 @@ Trong `config.yaml`, tùy chọn `app.offline_demo_auth` mặc định là **`fa
 Truy cập tại: `http://127.0.0.1:5001`
 
 ### 3.2. Khởi chạy chế độ Demo Hội trường Offline (Không cần sửa `config.yaml`)
-Khi trình diễn trực tiếp trước Hội đồng Giám khảo tại hội trường không có Internet, bật tạm thời biến môi trường `OFFLINE_DEMO_AUTH=1` cho phiên chạy hiện tại:
+Khi trình diễn trực tiếp trước Hội đồng Giám khảo tại hội trường không có Internet, chạy trực tiếp tệp **`run_demo_hoi_truong.bat`** hoặc bật tạm thời biến môi trường `OFFLINE_DEMO_AUTH=1` cho phiên chạy hiện tại:
 ```powershell
 $env:OFFLINE_DEMO_AUTH='1'; .\.venv\Scripts\python.exe app.py
 ```
